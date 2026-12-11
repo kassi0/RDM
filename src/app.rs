@@ -514,6 +514,7 @@ pub enum Message {
     HostClicked(Uuid),
     ConnectById(Uuid),
     OpenSftpForHost(Uuid),
+    #[cfg_attr(target_os = "windows", allow(dead_code))]
     RdpMonitorDone(Option<String>),
     RdpPromptUsernameChanged(String),
     RdpPromptDomainChanged(String),

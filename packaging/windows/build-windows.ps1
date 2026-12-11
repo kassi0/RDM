@@ -23,6 +23,7 @@ if ($Makensis) {
     Write-Host "==> Gerando instalador via NSIS..."
     & $Makensis.Source `
         "-DSOURCE_EXE=$ExeDest" `
+        "-DSOURCE_ICON=$(Join-Path $RootDir 'packaging\assets\remote-access-manager.ico')" `
         "-DSOURCE_README=$(Join-Path $RootDir 'README.md')" `
         "-DOUT_FILE=$(Join-Path $DistDir 'RemoteAccessManager-0.1.0-Setup.exe')" `
         (Join-Path $RootDir "packaging\windows\installer.nsi")

@@ -2,6 +2,7 @@ use iced::widget::svg;
 use std::sync::OnceLock;
 
 pub const APP_ICON_SVG: &[u8] = include_bytes!("../packaging/assets/remote-access-manager.svg");
+#[cfg(target_os = "linux")]
 pub const APP_ID: &str = "remote-access-manager";
 
 static ICON_64_RGBA: OnceLock<Option<Vec<u8>>> = OnceLock::new();
@@ -53,6 +54,7 @@ pub fn window_icon() -> Option<iced::window::Icon> {
 }
 
 pub fn main_window_settings() -> iced::window::Settings {
+    #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
     let mut settings = iced::window::Settings {
         size: iced::Size::new(1320.0, 820.0),
         position: iced::window::Position::Centered,
