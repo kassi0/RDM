@@ -4,10 +4,12 @@ mod app;
 mod cloud;
 mod config;
 mod crypto;
+mod icon;
 mod import;
 mod model;
 mod protocols;
 mod theme;
+mod tray;
 mod ui;
 
 use app::App;
@@ -20,10 +22,9 @@ fn main() -> iced::Result {
         )
         .init();
 
-    iced::application(App::boot, App::update, App::view)
-        .title(App::title)
-        .theme(App::theme)
+    iced::daemon(App::boot, App::update, App::view_window)
+        .title(App::window_title)
+        .theme(App::window_theme)
         .subscription(App::subscription)
-        .window_size((1320.0, 820.0))
         .run()
 }

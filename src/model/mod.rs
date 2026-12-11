@@ -269,6 +269,58 @@ impl ConnectionEntry {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum CloseBehavior {
+    #[default]
+    AskEveryTime,
+    MinimizeToTray,
+    ExitApp,
+}
+
+impl CloseBehavior {
+    pub const ALL: [CloseBehavior; 3] = [
+        CloseBehavior::AskEveryTime,
+        CloseBehavior::MinimizeToTray,
+        CloseBehavior::ExitApp,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            CloseBehavior::AskEveryTime => "Perguntar sempre ao fechar",
+            CloseBehavior::MinimizeToTray => "Minimizar para a bandeja (Systray)",
+            CloseBehavior::ExitApp => "Encerrar o aplicativo",
+        }
+    }
+}
+
+impl std::fmt::Display for CloseBehavior {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.label())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SyncedPreferences {
+    pub systray_enabled: bool,
+    pub close_behavior: CloseBehavior,
+    pub dark_mode: bool,
+    pub auto_sync: bool,
+    pub updated_at: DateTime<Utc>,
+}
+
+impl Default for SyncedPreferences {
+    fn default() -> Self {
+        Self {
+            systray_enabled: true,
+            close_behavior: CloseBehavior::AskEveryTime,
+            dark_mode: true,
+            auto_sync: true,
+            updated_at: DateTime::<Utc>::UNIX_EPOCH,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Vault {
@@ -278,6 +330,7 @@ pub struct Vault {
     pub folders: Vec<Folder>,
     pub connections: Vec<ConnectionEntry>,
     pub known_ssh_hosts: BTreeMap<String, String>,
+    pub preferences: Option<SyncedPreferences>,
 }
 
 impl Default for Vault {
@@ -295,7 +348,13 @@ impl Vault {
             folders: Vec::new(),
             connections: Vec::new(),
             known_ssh_hosts: BTreeMap::new(),
+            preferences: None,
         }
+    }
+
+    pub fn set_preferences(&mut self, prefs: SyncedPreferences) {
+        self.preferences = Some(prefs);
+        self.bump_revision();
     }
 
     pub fn bump_revision(&mut self) {
@@ -641,5 +700,34 @@ mod tests {
         let (df2, dc2) = vault.delete_folder_with_contents(other.id, true);
         assert_eq!((df2, dc2), (2, 1));
         assert!(vault.connections.is_empty());
+    }
+
+    #[test]
+    fn synced_preferences_roundtrip_and_backward_compat() {
+        let legacy_json = r#"{
+            "vault_id": "00000000-0000-0000-0000-000000000001",
+            "revision": 4,
+            "updated_at": "2026-12-11T00:00:00Z",
+            "folders": [],
+            "connections": [],
+            "known_ssh_hosts": {}
+        }"#;
+        let mut vault: Vault = serde_json::from_str(legacy_json).unwrap();
+        assert!(vault.preferences.is_none());
+
+        let prefs = SyncedPreferences {
+            systray_enabled: true,
+            close_behavior: CloseBehavior::MinimizeToTray,
+            dark_mode: false,
+            auto_sync: true,
+            updated_at: Utc::now(),
+        };
+        vault.set_preferences(prefs.clone());
+        assert_eq!(vault.revision, 5);
+        assert_eq!(vault.preferences.as_ref(), Some(&prefs));
+
+        let serialized = serde_json::to_string(&vault).unwrap();
+        let reloaded: Vault = serde_json::from_str(&serialized).unwrap();
+        assert_eq!(reloaded.preferences, Some(prefs));
     }
 }

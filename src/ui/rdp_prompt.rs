@@ -1,4 +1,5 @@
 use crate::app::{Message, RdpPromptState, StorageScope};
+use crate::icon::app_logo;
 use crate::model::Protocol;
 use crate::protocols::rdp::format_rdp_target;
 use crate::theme::{
@@ -23,9 +24,12 @@ pub fn view_rdp_prompt<'a>(prompt: &'a RdpPromptState, dark: bool) -> Element<'a
         format!("{} ({target})", prompt.connection.name.trim())
     };
 
-    let mut badges = row![container(text("RDP").size(11))
-        .padding([3, 8])
-        .style(badge_style(protocol_color(Protocol::Rdp))),]
+    let mut badges = row![
+        app_logo(22.0),
+        container(text("RDP").size(11))
+            .padding([3, 8])
+            .style(badge_style(protocol_color(Protocol::Rdp))),
+    ]
     .spacing(6)
     .align_y(Alignment::Center);
 

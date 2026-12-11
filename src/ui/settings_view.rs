@@ -1,7 +1,9 @@
 use crate::app::{App, Message, StorageScope};
+use crate::icon::app_logo;
+use crate::model::CloseBehavior;
 use crate::protocols::{rdp::detect_rdp_binary, vnc::detect_vnc_binary};
 use crate::theme::{
-    card_style, danger_button, input_style, palette, primary_button, secondary_button,
+    badge_style, card_style, danger_button, input_style, palette, primary_button, secondary_button,
 };
 use iced::widget::{
     button, checkbox, column, container, pick_list, row, scrollable, text, text_input, Space,
@@ -232,9 +234,82 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
     .width(Length::Fill)
     .style(card_style(dark));
 
-    let body = column![google_account_card, import_card, security_card, clients_card]
-        .spacing(16)
-        .padding(20);
+    let tray_status_label = if crate::tray::is_tray_active() {
+        "Ativa na bandeja"
+    } else if app.config.systray_enabled {
+        "Indisponível neste ambiente"
+    } else {
+        "Desativada"
+    };
+    let tray_status_color = if crate::tray::is_tray_active() {
+        p.accent
+    } else {
+        p.text_muted
+    };
+    let dont_ask_close = app.config.close_behavior != CloseBehavior::AskEveryTime;
+
+    let systray_card = container(
+        column![
+            row![
+                app_logo(24.0),
+                text("Bandeja do Sistema (Systray) & Comportamento ao Fechar")
+                    .size(16)
+                    .color(p.text_primary),
+                Space::new().width(Length::Fill),
+                container(text("☁ Sincronizado no Drive").size(11))
+                    .padding([3, 8])
+                    .style(badge_style(p.accent)),
+                container(text(tray_status_label).size(11))
+                    .padding([3, 8])
+                    .style(badge_style(tray_status_color)),
+            ]
+            .spacing(8)
+            .align_y(Alignment::Center),
+            text("Quando o cofre do Google Drive está conectado, essas preferências são salvas de forma criptografada no cofre e sincronizadas entre seus dispositivos.")
+                .size(12)
+                .color(p.text_muted),
+            checkbox(app.config.systray_enabled)
+                .label("Ativar ícone na bandeja do sistema (Systray)")
+                .on_toggle(Message::SettingsSystrayEnabledChanged),
+            row![
+                text("Ao clicar no botão fechar (×) da janela:").size(12).color(p.text_muted),
+                pick_list(
+                    &CloseBehavior::ALL[..],
+                    Some(app.config.close_behavior),
+                    Message::SettingsCloseBehaviorChanged
+                )
+                .padding(7)
+                .width(300),
+            ]
+            .spacing(10)
+            .align_y(Alignment::Center),
+            row![
+                checkbox(dont_ask_close)
+                    .label("Não perguntar novamente ao fechar a janela")
+                    .on_toggle(Message::SettingsDontAskCloseChanged),
+                Space::new().width(Length::Fill),
+                button(text("Minimizar para a Bandeja Agora").size(12))
+                    .padding([8, 14])
+                    .style(secondary_button(dark))
+                    .on_press(Message::MinimizeToTrayNow),
+            ]
+            .align_y(Alignment::Center),
+        ]
+        .spacing(10),
+    )
+    .padding(16)
+    .width(Length::Fill)
+    .style(card_style(dark));
+
+    let body = column![
+        google_account_card,
+        systray_card,
+        import_card,
+        security_card,
+        clients_card
+    ]
+    .spacing(16)
+    .padding(20);
 
     scrollable(body)
         .width(Length::Fill)

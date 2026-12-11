@@ -1,3 +1,4 @@
+pub mod close_prompt;
 pub mod connection_form;
 pub mod dashboard;
 pub mod folder_form;

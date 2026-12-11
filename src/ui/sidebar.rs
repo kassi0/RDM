@@ -1,4 +1,5 @@
 use crate::app::{App, ConfirmDeleteTarget, Message, StorageScope};
+use crate::icon::app_logo;
 use crate::model::{ConnectionEntry, Folder, Protocol, Vault};
 use crate::theme::{
     badge_style, card_style, danger_button, ghost_button, input_style, palette, primary_button,
@@ -50,13 +51,15 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
     let p = palette(dark);
 
     let header = row![
-        text("Remote Access Manager").size(16).color(p.text_primary),
+        app_logo(24.0),
+        text("Remote Access Manager").size(15).color(p.text_primary),
         Space::new().width(Length::Fill),
         button(text("+ Conexão").size(12))
             .padding([5, 10])
             .style(primary_button(dark))
             .on_press(Message::OpenNewConnectionModal),
     ]
+    .spacing(8)
     .align_y(Alignment::Center);
 
     let search = text_input("Buscar host, nome, usuário...", &app.search_query)

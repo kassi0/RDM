@@ -12,6 +12,9 @@ Source0:        remote-access-manager
 Source1:        remote-access-manager.desktop
 Source2:        remote-access-manager.svg
 Source3:        README.md
+Source4:        remote-access-manager-48.png
+Source5:        remote-access-manager-128.png
+Source6:        remote-access-manager-256.png
 
 # Clientes remotos nativos (RDP/VNC) e bibliotecas gráficas/sistema
 Requires:       freerdp
@@ -42,6 +45,10 @@ Google Drive via login Gmail.
 install -Dm755 %{SOURCE0} %{buildroot}%{_bindir}/remote-access-manager
 install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/applications/remote-access-manager.desktop
 install -Dm644 %{SOURCE2} %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/remote-access-manager.svg
+install -Dm644 %{SOURCE4} %{buildroot}%{_datadir}/icons/hicolor/48x48/apps/remote-access-manager.png
+install -Dm644 %{SOURCE5} %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/remote-access-manager.png
+install -Dm644 %{SOURCE6} %{buildroot}%{_datadir}/icons/hicolor/256x256/apps/remote-access-manager.png
+install -Dm644 %{SOURCE5} %{buildroot}%{_datadir}/pixmaps/remote-access-manager.png
 install -Dm644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/README.md
 
 %post
@@ -57,6 +64,10 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/README.md
 %{_bindir}/remote-access-manager
 %{_datadir}/applications/remote-access-manager.desktop
 %{_datadir}/icons/hicolor/scalable/apps/remote-access-manager.svg
+%{_datadir}/icons/hicolor/48x48/apps/remote-access-manager.png
+%{_datadir}/icons/hicolor/128x128/apps/remote-access-manager.png
+%{_datadir}/icons/hicolor/256x256/apps/remote-access-manager.png
+%{_datadir}/pixmaps/remote-access-manager.png
 
 %changelog
 * Fri Dec 11 2026 Remote Access Manager Maintainers <dev@localhost> - 0.1.0-1

@@ -1,3 +1,4 @@
+use crate::model::{CloseBehavior, SyncedPreferences};
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
 use directories::ProjectDirs;
@@ -22,6 +23,9 @@ pub struct AppConfig {
     pub google_tokens: Option<GoogleTokens>,
     pub auto_sync: bool,
     pub dark_mode: bool,
+    pub systray_enabled: bool,
+    pub close_behavior: CloseBehavior,
+    pub prefs_updated_at: Option<DateTime<Utc>>,
     pub custom_rdp_binary: String,
     pub custom_vnc_binary: String,
     pub last_sync_at: Option<DateTime<Utc>>,
@@ -35,6 +39,9 @@ impl Default for AppConfig {
             google_tokens: None,
             auto_sync: true,
             dark_mode: true,
+            systray_enabled: true,
+            close_behavior: CloseBehavior::AskEveryTime,
+            prefs_updated_at: None,
             custom_rdp_binary: String::new(),
             custom_vnc_binary: String::new(),
             last_sync_at: None,
@@ -109,6 +116,24 @@ impl AppConfig {
             .unwrap_or_default()
             .trim()
             .to_string()
+    }
+
+    pub fn to_synced_preferences(&self, updated_at: DateTime<Utc>) -> SyncedPreferences {
+        SyncedPreferences {
+            systray_enabled: self.systray_enabled,
+            close_behavior: self.close_behavior,
+            dark_mode: self.dark_mode,
+            auto_sync: self.auto_sync,
+            updated_at,
+        }
+    }
+
+    pub fn apply_synced_preferences(&mut self, prefs: &SyncedPreferences) {
+        self.systray_enabled = prefs.systray_enabled;
+        self.close_behavior = prefs.close_behavior;
+        self.dark_mode = prefs.dark_mode;
+        self.auto_sync = prefs.auto_sync;
+        self.prefs_updated_at = Some(prefs.updated_at);
     }
 }
 

@@ -10,6 +10,9 @@
 !ifndef SOURCE_EXE
   !define SOURCE_EXE "..\..\dist\remote-access-manager.exe"
 !endif
+!ifndef SOURCE_ICON
+  !define SOURCE_ICON "..\assets\remote-access-manager.ico"
+!endif
 !ifndef SOURCE_README
   !define SOURCE_README "..\..\README.md"
 !endif
@@ -26,6 +29,8 @@ Unicode True
 SetCompressor /SOLID lzma
 
 !define MUI_ABORTWARNING
+!define MUI_ICON "${SOURCE_ICON}"
+!define MUI_UNICON "${SOURCE_ICON}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Iniciar ${APP_NAME}"
 
@@ -51,15 +56,16 @@ Section "Remote Access Manager" SecMain
   SetOutPath "$INSTDIR"
 
   File "${SOURCE_EXE}"
+  File "${SOURCE_ICON}"
   File "${SOURCE_README}"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
   ; Atalhos do Menu Iniciar e Área de Trabalho
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
-  CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
-  CreateShortcut "$SMPROGRAMS\${APP_NAME}\Desinstalar ${APP_NAME}.lnk" "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+  CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\remote-access-manager.ico" 0
+  CreateShortcut "$SMPROGRAMS\${APP_NAME}\Desinstalar ${APP_NAME}.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\remote-access-manager.ico" 0
+  CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\remote-access-manager.ico" 0
 
   ; Registro em Adicionar ou Remover Programas
   WriteRegStr HKLM "Software\${APP_NAME}" "InstallDir" "$INSTDIR"
@@ -68,13 +74,14 @@ Section "Remote Access Manager" SecMain
   WriteRegStr HKLM "${UNINSTALL_REG_KEY}" "Publisher" "${APP_PUBLISHER}"
   WriteRegStr HKLM "${UNINSTALL_REG_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINSTALL_REG_KEY}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
-  WriteRegStr HKLM "${UNINSTALL_REG_KEY}" "DisplayIcon" "$INSTDIR\${APP_EXE}"
+  WriteRegStr HKLM "${UNINSTALL_REG_KEY}" "DisplayIcon" "$INSTDIR\remote-access-manager.ico"
   WriteRegDWORD HKLM "${UNINSTALL_REG_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINSTALL_REG_KEY}" "NoRepair" 1
 SectionEnd
 
 Section "Uninstall"
   Delete "$INSTDIR\${APP_EXE}"
+  Delete "$INSTDIR\remote-access-manager.ico"
   Delete "$INSTDIR\README.md"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

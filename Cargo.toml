@@ -66,6 +66,14 @@ ironrdp-tls = { version = "0.3", features = ["rustls-ring"] }
 rfd = "0.18"
 which = "7"
 
+# Application icon rasterization, packaging assets & cross-platform Systray
+resvg = "0.45"
+image = { version = "0.25", default-features = false, features = ["png", "ico"] }
+tray-icon = { version = "0.28", default-features = false, features = ["ksni"] }
+
+[build-dependencies]
+winresource = { version = "0.1", default-features = false }
+
 [profile.release]
 opt-level = 3
 lto = "thin"

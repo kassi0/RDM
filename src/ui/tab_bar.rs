@@ -1,4 +1,5 @@
 use crate::app::{App, Message, TabKind};
+use crate::icon::app_logo;
 use crate::theme::{ghost_button, palette, primary_button, secondary_button, sidebar_bg};
 use iced::widget::{button, container, row, scrollable, text, Space};
 use iced::{Alignment, Element, Length};
@@ -101,15 +102,26 @@ pub fn view_tab_bar(app: &App) -> Element<'_, Message> {
         .style(secondary_button(dark))
         .on_press(Message::LockVault);
 
-    let right_controls = row![
+    let mut right_controls = row![
         text(account_label).size(12).color(p.text_muted),
         sync_btn,
-        lock_btn,
     ]
-    .spacing(10)
+    .spacing(8)
     .align_y(Alignment::Center);
 
+    if app.config.systray_enabled {
+        right_controls = right_controls.push(
+            button(text("Bandeja").size(12))
+                .padding([6, 10])
+                .style(secondary_button(dark))
+                .on_press(Message::MinimizeToTrayNow),
+        );
+    }
+
+    right_controls = right_controls.push(lock_btn);
+
     let bar = row![
+        app_logo(20.0),
         scrollable(tabs)
             .direction(scrollable::Direction::Horizontal(
                 scrollable::Scrollbar::new().width(4).scroller_width(4)
@@ -118,6 +130,7 @@ pub fn view_tab_bar(app: &App) -> Element<'_, Message> {
         Space::new().width(10),
         right_controls
     ]
+    .spacing(8)
     .padding([8, 12])
     .align_y(Alignment::Center);
 

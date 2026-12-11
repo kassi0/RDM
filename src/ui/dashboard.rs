@@ -1,4 +1,5 @@
 use crate::app::{App, Message, StorageScope};
+use crate::icon::app_logo;
 use crate::model::{ConnectionEntry, Protocol};
 use crate::theme::{
     badge_style, card_style, input_style, palette, primary_button, protocol_color,
@@ -13,10 +14,18 @@ pub fn view_dashboard(app: &App) -> Element<'_, Message> {
 
     let quick_connect_card = container(
         column![
-            text("Conexão Rápida").size(16).color(p.text_primary),
-            text("Conecte instantaneamente sem salvar no cofre, ou clique em '+ Conexão' na barra lateral.")
-                .size(12)
-                .color(p.text_muted),
+            row![
+                app_logo(26.0),
+                column![
+                    text("Conexão Rápida").size(16).color(p.text_primary),
+                    text("Conecte instantaneamente sem salvar no cofre, ou clique em '+ Conexão' na barra lateral.")
+                        .size(12)
+                        .color(p.text_muted),
+                ]
+                .spacing(2),
+            ]
+            .spacing(10)
+            .align_y(Alignment::Center),
             row![
                 pick_list(
                     &Protocol::ALL[..],

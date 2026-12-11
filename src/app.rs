@@ -4,7 +4,8 @@ use crate::config::{AppConfig, GoogleTokens};
 use crate::crypto::{
     decrypt_vault_and_key, encrypt_vault_with_key, DerivedVaultKey, VaultEnvelope,
 };
-use crate::model::{AuthMethod, ConnectionEntry, Folder, Protocol, Vault};
+use crate::icon::app_logo;
+use crate::model::{AuthMethod, CloseBehavior, ConnectionEntry, Folder, Protocol, Vault};
 use crate::protocols::rdp;
 use crate::protocols::rdp_client::{self, RdpCommand, RdpEvent, RdpMouseButton};
 use crate::protocols::sftp::{parent_remote_path, SftpEntry, SftpHandle};
@@ -15,9 +16,10 @@ use crate::protocols::vnc;
 use crate::theme::{
     card_style, input_style, main_bg, palette, primary_button, secondary_button, status_bar_style,
 };
+use crate::tray::TrayAction;
 use crate::ui::{
-    connection_form, dashboard, folder_form, host_details, rdp_prompt, rdp_view, settings_view,
-    sftp_view, sidebar, ssh_view, tab_bar,
+    close_prompt, connection_form, dashboard, folder_form, host_details, rdp_prompt, rdp_view,
+    settings_view, sftp_view, sidebar, ssh_view, tab_bar,
 };
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
@@ -98,6 +100,7 @@ pub struct RdpSessionState {
     pub frame_allocating: bool,
     pub frame_gen: u64,
     pub pending_frame: Option<(u16, u16, Vec<u8>)>,
+    pub last_frame_rgba: Option<(u16, u16, Vec<u8>)>,
     pub cmd_tx: Option<mpsc::UnboundedSender<RdpCommand>>,
     pub task_handle: Option<iced::task::Handle>,
     pub pressed_unicode: HashMap<iced::keyboard::key::Code, char>,
@@ -356,6 +359,12 @@ pub enum ConfirmDeleteTarget {
 }
 
 #[derive(Debug, Clone)]
+pub struct ClosePromptState {
+    pub dont_ask_again: bool,
+    pub active_sessions: usize,
+}
+
+#[derive(Debug, Clone)]
 pub struct RdpPromptState {
     pub connection: ConnectionEntry,
     pub save_history: bool,
@@ -569,6 +578,9 @@ pub enum Message {
     SettingsClientSecretChanged(String),
     SettingsAutoSyncChanged(bool),
     SettingsDarkModeChanged(bool),
+    SettingsSystrayEnabledChanged(bool),
+    SettingsCloseBehaviorChanged(CloseBehavior),
+    SettingsDontAskCloseChanged(bool),
     SettingsRdpBinChanged(String),
     SettingsVncBinChanged(String),
     SaveAppConfig,
@@ -577,6 +589,17 @@ pub enum Message {
     ChangePwConfirmChanged(String),
     SubmitChangeMasterPassword,
     PasswordReencrypted(Result<(DerivedVaultKey, Option<DerivedVaultKey>), String>),
+
+    // Window Lifecycle & Systray
+    WindowOpened(iced::window::Id),
+    WindowCloseRequested(iced::window::Id),
+    TrayEvent(TrayAction),
+    ClosePromptDontAskChanged(bool),
+    ClosePromptCancel,
+    ClosePromptConfirmTray,
+    ClosePromptConfirmExit,
+    ForceExitTimeout,
+    MinimizeToTrayNow,
 
     // RDM Import
     ImportScopeChanged(StorageScope),
@@ -649,6 +672,12 @@ pub struct App {
     pub terminal_focused: bool,
     pub rdp_focused: bool,
 
+    // Window & Systray
+    pub main_window_id: Option<iced::window::Id>,
+    pub tray_available: bool,
+    pub close_prompt: Option<ClosePromptState>,
+    pub pending_exit_after_sync: bool,
+
     // Settings password change
     pub change_pw_current: String,
     pub change_pw_new: String,
@@ -689,6 +718,10 @@ impl App {
             .and_then(|p| VaultEnvelope::load_from_path(p).ok());
 
         let has_google = config.google_tokens.is_some();
+        let tray_available = crate::tray::set_tray_enabled(config.systray_enabled);
+        let (main_win_id, open_window_task) =
+            iced::window::open(crate::icon::main_window_settings());
+
         let status_message = if local_envelope.is_some() || drive_cache_envelope.is_some() {
             "Digite sua senha mestra para desbloquear.".to_string()
         } else if has_google {
@@ -752,6 +785,10 @@ impl App {
             sftp_sessions: Vec::new(),
             terminal_focused: false,
             rdp_focused: false,
+            main_window_id: Some(main_win_id),
+            tray_available,
+            close_prompt: None,
+            pending_exit_after_sync: false,
             change_pw_current: String::new(),
             change_pw_new: String::new(),
             change_pw_confirm: String::new(),
@@ -759,21 +796,33 @@ impl App {
             status_is_error: false,
         };
 
-        let mut init_task = Task::none();
+        let mut init_tasks = vec![open_window_task.discard()];
         if app.config.google_tokens.is_some() {
             let cfg_clone = app.config.clone();
             app.sync_busy = true;
-            init_task = Task::perform(
+            init_tasks.push(Task::perform(
                 async move {
                     cloud::pull_remote_envelope(&cfg_clone)
                         .await
                         .map_err(|e| e.to_string())
                 },
                 Message::RemoteVaultChecked,
-            );
+            ));
         }
 
-        (app, init_task)
+        (app, Task::batch(init_tasks))
+    }
+
+    pub fn window_title(&self, _id: iced::window::Id) -> String {
+        self.title()
+    }
+
+    pub fn window_theme(&self, _id: iced::window::Id) -> Theme {
+        self.theme()
+    }
+
+    pub fn view_window(&self, _id: iced::window::Id) -> Element<'_, Message> {
+        self.view()
     }
 
     pub fn title(&self) -> String {
@@ -798,7 +847,12 @@ impl App {
     }
 
     pub fn subscription(&self) -> Subscription<Message> {
-        iced::keyboard::listen().map(Message::KeyboardEvent)
+        Subscription::batch([
+            iced::keyboard::listen().map(Message::KeyboardEvent),
+            iced::window::close_requests().map(Message::WindowCloseRequested),
+            iced::window::open_events().map(Message::WindowOpened),
+            crate::tray::subscription().map(Message::TrayEvent),
+        ])
     }
 
     pub fn default_scope(&self) -> StorageScope {
@@ -937,6 +991,160 @@ impl App {
         }
     }
 
+    fn active_session_count(&self) -> usize {
+        self.rdp_sessions.len() + self.ssh_sessions.len() + self.sftp_sessions.len()
+    }
+
+    fn persist_preferences_and_sync(&mut self, force_drive_push: bool) -> Task<Message> {
+        let now = chrono::Utc::now();
+        self.config.prefs_updated_at = Some(now);
+        let _ = self.config.save();
+        self.tray_available = crate::tray::set_tray_enabled(self.config.systray_enabled);
+
+        if self.screen != Screen::Workspace {
+            return Task::none();
+        }
+
+        let prefs = self.config.to_synced_preferences(now);
+        let mut tasks = Vec::new();
+        if self.local_key.is_some() {
+            self.local_vault.set_preferences(prefs.clone());
+            tasks.push(self.save_scope_async(StorageScope::Local));
+        }
+        if let Some(dv) = &mut self.drive_vault {
+            dv.set_preferences(prefs);
+            tasks.push(self.save_scope_async(StorageScope::Drive));
+            if force_drive_push
+                && self.config.google_tokens.is_some()
+                && !self.config.auto_sync
+                && !self.sync_busy
+            {
+                tasks.push(self.trigger_sync(SyncStrategy::Auto));
+            }
+        }
+        if tasks.is_empty() {
+            Task::none()
+        } else {
+            Task::batch(tasks)
+        }
+    }
+
+    fn reconcile_preferences_from_vaults(&mut self) -> Task<Message> {
+        let vault_prefs = self
+            .drive_vault
+            .as_ref()
+            .and_then(|v| v.preferences.clone())
+            .or_else(|| self.local_vault.preferences.clone());
+
+        if let Some(vp) = vault_prefs {
+            let epoch = chrono::DateTime::<chrono::Utc>::UNIX_EPOCH;
+            let should_apply = vp.updated_at > epoch
+                && self
+                    .config
+                    .prefs_updated_at
+                    .is_none_or(|local_ts| vp.updated_at >= local_ts);
+            if should_apply {
+                self.config.apply_synced_preferences(&vp);
+                let _ = self.config.save();
+                self.tray_available = crate::tray::set_tray_enabled(self.config.systray_enabled);
+                return Task::none();
+            }
+        }
+
+        if let Some(local_ts) = self.config.prefs_updated_at {
+            let needs_push_to_drive = self
+                .drive_vault
+                .as_ref()
+                .is_some_and(|dv| dv.preferences.as_ref().is_none_or(|p| local_ts > p.updated_at));
+            if needs_push_to_drive {
+                let prefs = self.config.to_synced_preferences(local_ts);
+                if let Some(dv) = &mut self.drive_vault {
+                    dv.set_preferences(prefs);
+                }
+                return self.save_scope_async(StorageScope::Drive);
+            }
+        }
+        Task::none()
+    }
+
+    fn minimize_to_tray(&mut self) -> Task<Message> {
+        if !self.config.systray_enabled {
+            self.config.systray_enabled = true;
+            let _ = self.config.save();
+        }
+        self.tray_available = crate::tray::set_tray_enabled(true);
+        if !self.tray_available {
+            self.set_status(
+                "Bandeja do sistema (Systray) indisponível neste ambiente gráfico.",
+                true,
+            );
+            return Task::none();
+        }
+
+        self.close_prompt = None;
+        for s in &mut self.rdp_sessions {
+            s.frame_allocation = None;
+            s.frame_allocating = false;
+            s.pending_frame = None;
+            s.frame_gen = s.frame_gen.wrapping_add(1);
+        }
+        for s in &mut self.ssh_sessions {
+            s.cache.clear();
+        }
+
+        if let Some(win_id) = self.main_window_id.take() {
+            iced::window::close(win_id)
+        } else {
+            Task::none()
+        }
+    }
+
+    fn restore_from_tray(&mut self) -> Task<Message> {
+        if let Some(id) = self.main_window_id {
+            return Task::batch([iced::window::minimize(id, false), iced::window::gain_focus(id)]);
+        }
+        let (win_id, open_task) = iced::window::open(crate::icon::main_window_settings());
+        self.main_window_id = Some(win_id);
+        open_task.discard()
+    }
+
+    fn disconnect_all_sessions(&mut self) {
+        for s in &self.rdp_sessions {
+            if let Some(tx) = &s.cmd_tx {
+                let _ = tx.send(RdpCommand::Disconnect);
+            }
+            if let Some(h) = &s.task_handle {
+                h.abort();
+            }
+        }
+        for s in &self.ssh_sessions {
+            if let Some(tx) = &s.cmd_tx {
+                let _ = tx.send(SshCommand::Disconnect);
+            }
+            if let Some(h) = &s.task_handle {
+                h.abort();
+            }
+        }
+        for s in &self.sftp_sessions {
+            if let Some(h) = &s.handle {
+                h.disconnect();
+            }
+        }
+        self.rdp_sessions.clear();
+        self.ssh_sessions.clear();
+        self.sftp_sessions.clear();
+        self.rdp_focused = false;
+        self.terminal_focused = false;
+    }
+
+    fn shutdown_and_exit(&mut self) -> Task<Message> {
+        self.pending_exit_after_sync = false;
+        self.close_prompt = None;
+        self.disconnect_all_sessions();
+        let _ = crate::tray::set_tray_enabled(false);
+        iced::exit()
+    }
+
     fn trigger_sync(&mut self, strategy: SyncStrategy) -> Task<Message> {
         if self.config.google_tokens.is_none() {
             self.set_status("Conecte uma conta Gmail primeiro.", true);
@@ -1029,6 +1237,7 @@ impl App {
             frame_allocating: false,
             frame_gen: 0,
             pending_frame: None,
+            last_frame_rgba: None,
             cmd_tx: None,
             task_handle: Some(handle),
             pressed_unicode: HashMap::new(),
@@ -1363,6 +1572,8 @@ impl App {
                         }
 
                         let mut tasks = vec![self.save_scope_async(StorageScope::Local)];
+                        let pref_task = self.reconcile_preferences_from_vaults();
+                        tasks.push(pref_task);
                         if !out.drive_needs_password
                             && self.config.google_tokens.is_some()
                             && (self.drive_vault.is_none() || self.config.auto_sync)
@@ -1421,7 +1632,9 @@ impl App {
                             ),
                             false,
                         );
-                        self.save_scope_async(StorageScope::Drive)
+                        let pref_task = self.reconcile_preferences_from_vaults();
+                        let save_task = self.save_scope_async(StorageScope::Drive);
+                        Task::batch([pref_task, save_task])
                     }
                     Err(e) => {
                         self.set_status(format!("Falha ao desbloquear Drive: {e}"), true);
@@ -1436,7 +1649,9 @@ impl App {
                         self.drive_vault = Some(vault);
                         self.drive_key = Some(key);
                         self.import_scope = StorageScope::Drive;
-                        self.trigger_sync(SyncStrategy::ForcePush)
+                        let pref_task = self.reconcile_preferences_from_vaults();
+                        let push_task = self.trigger_sync(SyncStrategy::ForcePush);
+                        Task::batch([pref_task, push_task])
                     }
                     Err(e) => {
                         self.set_status(format!("Erro ao inicializar cofre Drive: {e}"), true);
@@ -1584,6 +1799,7 @@ impl App {
             Message::ForcePullDrive => self.trigger_sync(SyncStrategy::ForcePull),
             Message::SyncFinished(res) => {
                 self.sync_busy = false;
+                let mut tasks = Vec::new();
                 match res {
                     Ok(outcome) => {
                         self.config.google_tokens = Some(outcome.updated_tokens);
@@ -1593,12 +1809,20 @@ impl App {
                         self.drive_key = Some(outcome.derived_key);
                         self.drive_cache_envelope = Some(outcome.envelope);
                         self.set_status(outcome.message, false);
+                        tasks.push(self.reconcile_preferences_from_vaults());
                     }
                     Err(e) => {
                         self.set_status(format!("Erro na sincronização Drive: {e}"), true);
                     }
                 }
-                Task::none()
+                if self.pending_exit_after_sync {
+                    return self.shutdown_and_exit();
+                }
+                if tasks.is_empty() {
+                    Task::none()
+                } else {
+                    Task::batch(tasks)
+                }
             }
 
             // Navigation & Lock
@@ -1609,37 +1833,15 @@ impl App {
                 Task::none()
             }
             Message::LockVault => {
-                for s in &self.rdp_sessions {
-                    if let Some(tx) = &s.cmd_tx {
-                        let _ = tx.send(RdpCommand::Disconnect);
-                    }
-                    if let Some(h) = &s.task_handle {
-                        h.abort();
-                    }
-                }
-                for s in &self.ssh_sessions {
-                    if let Some(tx) = &s.cmd_tx {
-                        let _ = tx.send(SshCommand::Disconnect);
-                    }
-                    if let Some(h) = &s.task_handle {
-                        h.abort();
-                    }
-                }
-                for s in &self.sftp_sessions {
-                    if let Some(h) = &s.handle {
-                        h.disconnect();
-                    }
-                }
-                self.rdp_sessions.clear();
-                self.ssh_sessions.clear();
-                self.sftp_sessions.clear();
-                self.rdp_focused = false;
+                self.disconnect_all_sessions();
                 self.connection_form = None;
                 self.folder_form = None;
                 self.quick_move_host = None;
                 self.quick_rename_host = None;
                 self.confirm_delete = None;
                 self.rdp_prompt = None;
+                self.close_prompt = None;
+                self.pending_exit_after_sync = false;
                 self.selected_connection_id = None;
                 self.last_host_click = None;
                 self.detail_show_password = false;
@@ -2594,6 +2796,7 @@ impl App {
                 Task::none()
             }
             Message::RdpStreamEvent(id, evt) => {
+                let window_open = self.main_window_id.is_some();
                 let mut pending_status: Option<(String, bool)> = None;
                 let mut follow_up: Vec<Task<Message>> = Vec::new();
                 if let Some(session) = self.rdp_sessions.iter_mut().find(|s| s.id == id) {
@@ -2624,27 +2827,30 @@ impl App {
                             rgba,
                         } => {
                             if rgba.len() == usize::from(width) * usize::from(height) * 4 {
-                                if session.frame_allocating {
-                                    session.pending_frame = Some((width, height, rgba));
-                                } else {
-                                    session.frame_allocating = true;
-                                    let gen = session.frame_gen;
-                                    let handle = iced::widget::image::Handle::from_rgba(
-                                        u32::from(width),
-                                        u32::from(height),
-                                        rgba,
-                                    );
-                                    follow_up.push(iced::widget::image::allocate(handle).map(
-                                        move |res| {
-                                            Message::RdpFrameAllocated(
-                                                id,
-                                                gen,
-                                                width,
-                                                height,
-                                                res.map_err(|e| format!("{e:?}")),
-                                            )
-                                        },
-                                    ));
+                                session.last_frame_rgba = Some((width, height, rgba.clone()));
+                                if window_open {
+                                    if session.frame_allocating {
+                                        session.pending_frame = Some((width, height, rgba));
+                                    } else {
+                                        session.frame_allocating = true;
+                                        let gen = session.frame_gen;
+                                        let handle = iced::widget::image::Handle::from_rgba(
+                                            u32::from(width),
+                                            u32::from(height),
+                                            rgba,
+                                        );
+                                        follow_up.push(iced::widget::image::allocate(handle).map(
+                                            move |res| {
+                                                Message::RdpFrameAllocated(
+                                                    id,
+                                                    gen,
+                                                    width,
+                                                    height,
+                                                    res.map_err(|e| format!("{e:?}")),
+                                                )
+                                            },
+                                        ));
+                                    }
                                 }
                             }
                         }
@@ -3370,13 +3576,58 @@ impl App {
             }
             Message::SettingsAutoSyncChanged(v) => {
                 self.config.auto_sync = v;
-                let _ = self.config.save();
-                Task::none()
+                self.persist_preferences_and_sync(false)
             }
             Message::SettingsDarkModeChanged(v) => {
                 self.config.dark_mode = v;
-                let _ = self.config.save();
-                Task::none()
+                self.persist_preferences_and_sync(false)
+            }
+            Message::SettingsSystrayEnabledChanged(v) => {
+                self.config.systray_enabled = v;
+                if !v && self.config.close_behavior == CloseBehavior::MinimizeToTray {
+                    self.config.close_behavior = CloseBehavior::AskEveryTime;
+                }
+                let task = self.persist_preferences_and_sync(true);
+                if v && !self.tray_available {
+                    self.set_status(
+                        "Systray ativado nas configurações, mas não há suporte a bandeja disponível neste ambiente.",
+                        true,
+                    );
+                } else {
+                    self.set_status(
+                        if v {
+                            "Systray ativado."
+                        } else {
+                            "Systray desativado."
+                        },
+                        false,
+                    );
+                }
+                task
+            }
+            Message::SettingsCloseBehaviorChanged(behavior) => {
+                self.config.close_behavior = behavior;
+                if behavior == CloseBehavior::MinimizeToTray && !self.config.systray_enabled {
+                    self.config.systray_enabled = true;
+                }
+                let task = self.persist_preferences_and_sync(true);
+                self.set_status(
+                    format!("Comportamento ao fechar: {}.", behavior.label()),
+                    false,
+                );
+                task
+            }
+            Message::SettingsDontAskCloseChanged(dont_ask) => {
+                self.config.close_behavior = if dont_ask {
+                    if self.config.systray_enabled && self.tray_available {
+                        CloseBehavior::MinimizeToTray
+                    } else {
+                        CloseBehavior::ExitApp
+                    }
+                } else {
+                    CloseBehavior::AskEveryTime
+                };
+                self.persist_preferences_and_sync(true)
             }
             Message::SettingsRdpBinChanged(v) => {
                 self.config.custom_rdp_binary = v;
@@ -3387,11 +3638,150 @@ impl App {
                 Task::none()
             }
             Message::SaveAppConfig => {
-                match self.config.save() {
+                let save_res = self.config.save();
+                let sync_task = self.persist_preferences_and_sync(true);
+                match save_res {
                     Ok(()) => self.set_status("Configurações salvas.", false),
                     Err(e) => self.set_status(format!("Erro ao salvar configurações: {e}"), true),
                 }
+                sync_task
+            }
+            Message::MinimizeToTrayNow => self.minimize_to_tray(),
+            Message::WindowOpened(id) => {
+                if self.main_window_id.is_none() || self.main_window_id == Some(id) {
+                    self.main_window_id = Some(id);
+                }
+                let mut tasks = Vec::new();
+                for s in &mut self.rdp_sessions {
+                    if s.frame_allocation.is_none() && !s.frame_allocating {
+                        if let Some((w, h, rgba)) = s.last_frame_rgba.clone() {
+                            if rgba.len() == usize::from(w) * usize::from(h) * 4 {
+                                s.frame_allocating = true;
+                                let sid = s.id;
+                                let gen = s.frame_gen;
+                                let handle = iced::widget::image::Handle::from_rgba(
+                                    u32::from(w),
+                                    u32::from(h),
+                                    rgba,
+                                );
+                                tasks.push(iced::widget::image::allocate(handle).map(move |res| {
+                                    Message::RdpFrameAllocated(
+                                        sid,
+                                        gen,
+                                        w,
+                                        h,
+                                        res.map_err(|e| format!("{e:?}")),
+                                    )
+                                }));
+                            }
+                        }
+                    }
+                }
+                if tasks.is_empty() {
+                    Task::none()
+                } else {
+                    Task::batch(tasks)
+                }
+            }
+            Message::WindowCloseRequested(id) => {
+                if self.main_window_id != Some(id) {
+                    return iced::window::close(id);
+                }
+                if !self.config.systray_enabled {
+                    return self.shutdown_and_exit();
+                }
+                match self.config.close_behavior {
+                    CloseBehavior::MinimizeToTray => self.minimize_to_tray(),
+                    CloseBehavior::ExitApp => self.shutdown_and_exit(),
+                    CloseBehavior::AskEveryTime => {
+                        self.tray_available = crate::tray::set_tray_enabled(true);
+                        if !self.tray_available {
+                            return self.shutdown_and_exit();
+                        }
+                        self.close_prompt = Some(ClosePromptState {
+                            dont_ask_again: false,
+                            active_sessions: self.active_session_count(),
+                        });
+                        Task::none()
+                    }
+                }
+            }
+            Message::TrayEvent(action) => match action {
+                TrayAction::ShowWindow => self.restore_from_tray(),
+                TrayAction::HideWindow => self.minimize_to_tray(),
+                TrayAction::LockVault => {
+                    let restore = self.restore_from_tray();
+                    let lock = if self.screen == Screen::Workspace {
+                        self.update(Message::LockVault)
+                    } else {
+                        Task::none()
+                    };
+                    Task::batch([restore, lock])
+                }
+                TrayAction::Quit => self.shutdown_and_exit(),
+            },
+            Message::ClosePromptDontAskChanged(v) => {
+                if let Some(cp) = &mut self.close_prompt {
+                    cp.dont_ask_again = v;
+                }
                 Task::none()
+            }
+            Message::ClosePromptCancel => {
+                self.close_prompt = None;
+                Task::none()
+            }
+            Message::ClosePromptConfirmTray => {
+                let persist = self
+                    .close_prompt
+                    .as_ref()
+                    .is_some_and(|cp| cp.dont_ask_again);
+                self.close_prompt = None;
+                let sync_task = if persist {
+                    self.config.close_behavior = CloseBehavior::MinimizeToTray;
+                    self.persist_preferences_and_sync(true)
+                } else {
+                    Task::none()
+                };
+                let hide_task = self.minimize_to_tray();
+                Task::batch([sync_task, hide_task])
+            }
+            Message::ClosePromptConfirmExit => {
+                let persist = self
+                    .close_prompt
+                    .as_ref()
+                    .is_some_and(|cp| cp.dont_ask_again);
+                self.close_prompt = None;
+                if persist {
+                    self.config.close_behavior = CloseBehavior::ExitApp;
+                    let sync_task = self.persist_preferences_and_sync(true);
+                    let drive_sync_started = self.screen == Screen::Workspace
+                        && self.config.google_tokens.is_some()
+                        && self.drive_vault.is_some()
+                        && self.sync_busy;
+                    if drive_sync_started {
+                        self.pending_exit_after_sync = true;
+                        self.set_status(
+                            "Salvando preferência no Google Drive antes de encerrar...",
+                            false,
+                        );
+                        let timeout_task = Task::perform(
+                            async {
+                                tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+                            },
+                            |()| Message::ForceExitTimeout,
+                        );
+                        return Task::batch([sync_task, timeout_task]);
+                    }
+                    let _ = sync_task;
+                }
+                self.shutdown_and_exit()
+            }
+            Message::ForceExitTimeout => {
+                if self.pending_exit_after_sync {
+                    self.shutdown_and_exit()
+                } else {
+                    Task::none()
+                }
             }
             Message::ChangePwCurrentChanged(v) => {
                 self.change_pw_current = v;
@@ -3529,7 +3919,8 @@ impl App {
                 } = &evt
                 {
                     if !modifiers.control() && !modifiers.alt() && !modifiers.logo() {
-                        let any_modal = self.rdp_prompt.is_some()
+                        let any_modal = self.close_prompt.is_some()
+                            || self.rdp_prompt.is_some()
                             || self.connection_form.is_some()
                             || self.folder_form.is_some()
                             || self.quick_move_host.is_some()
@@ -3605,6 +3996,16 @@ impl App {
                         }
                     }
                 }
+                if let iced::keyboard::Event::KeyPressed {
+                    key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Escape),
+                    ..
+                } = &evt
+                {
+                    if self.close_prompt.is_some() {
+                        self.close_prompt = None;
+                        return Task::none();
+                    }
+                }
                 if self.screen != Screen::Workspace {
                     return Task::none();
                 }
@@ -3643,7 +4044,8 @@ impl App {
                         return Task::none();
                     }
                 }
-                if self.rdp_prompt.is_some()
+                if self.close_prompt.is_some()
+                    || self.rdp_prompt.is_some()
                     || self.connection_form.is_some()
                     || self.folder_form.is_some()
                     || self.quick_move_host.is_some()
@@ -3918,7 +4320,17 @@ impl App {
             .style(main_bg(dark))
             .into();
 
-        if let Some(prompt) = &self.rdp_prompt {
+        if let Some(cp) = &self.close_prompt {
+            let drive_connected =
+                self.config.google_tokens.is_some() && self.drive_vault.is_some();
+            stack![
+                base,
+                close_prompt::view_close_prompt(cp, drive_connected, dark)
+            ]
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .into()
+        } else if let Some(prompt) = &self.rdp_prompt {
             stack![base, rdp_prompt::view_rdp_prompt(prompt, dark)]
                 .width(Length::Fill)
                 .height(Length::Fill)
@@ -3962,7 +4374,7 @@ impl App {
                     .to_string()
             };
 
-            let mut buttons = row![].spacing(8);
+            let mut buttons = row![].spacing(8).align_y(Alignment::Center);
             if self.config.google_tokens.is_some() {
                 buttons = buttons.push(
                     button(text("Desconectar Gmail").size(12))
@@ -3992,14 +4404,22 @@ impl App {
                     .on_press(Message::ToggleLockOAuthSetup),
             );
 
-            let mut col = column![
+            let header_col = column![
                 text("Conta Google (Google Drive Sync)")
                     .size(14)
-                    .color(p.text_primary),
-                text(status).size(12).color(p.text_muted),
+                    .color(p.text_primary)
+                    .align_x(iced::alignment::Horizontal::Center),
+                text(status)
+                    .size(12)
+                    .color(p.text_muted)
+                    .align_x(iced::alignment::Horizontal::Center),
                 buttons,
             ]
-            .spacing(8);
+            .spacing(8)
+            .align_x(Alignment::Center)
+            .width(Length::Fill);
+
+            let mut col = column![header_col].spacing(8).width(Length::Fill);
 
             if self.lock_show_oauth_setup {
                 col = col.push(
@@ -4021,7 +4441,8 @@ impl App {
                             .size(12)
                             .style(input_style(dark)),
                     ]
-                    .spacing(4),
+                    .spacing(4)
+                    .width(Length::Fill),
                 );
             }
 
@@ -4030,12 +4451,16 @@ impl App {
 
         let vault_action_section: Element<'_, Message> = if has_existing_vault {
             let mut unlock_btn = button(
-                text(if self.unlock_busy {
-                    "Desbloqueando..."
-                } else {
-                    "Desbloquear"
-                })
-                .size(14),
+                container(
+                    text(if self.unlock_busy {
+                        "Desbloqueando..."
+                    } else {
+                        "Desbloquear"
+                    })
+                    .size(14),
+                )
+                .width(Length::Fill)
+                .center_x(Length::Fill),
             )
             .padding([10, 18])
             .width(Length::Fill)
@@ -4045,8 +4470,19 @@ impl App {
             }
 
             column![
-                text("Desbloquear Cofre").size(16).color(p.text_primary),
-                text(vault_source_label).size(12).color(p.text_muted),
+                column![
+                    text("Desbloquear Cofre")
+                        .size(16)
+                        .color(p.text_primary)
+                        .align_x(iced::alignment::Horizontal::Center),
+                    text(vault_source_label)
+                        .size(12)
+                        .color(p.text_muted)
+                        .align_x(iced::alignment::Horizontal::Center),
+                ]
+                .spacing(4)
+                .align_x(Alignment::Center)
+                .width(Length::Fill),
                 text_input("Digite sua Senha Mestra", &self.lock_password_input)
                     .on_input(Message::MasterPasswordChanged)
                     .on_submit(Message::UnlockVaultSubmit)
@@ -4056,15 +4492,20 @@ impl App {
                 unlock_btn,
             ]
             .spacing(10)
+            .width(Length::Fill)
             .into()
         } else {
             let mut create_btn = button(
-                text(if self.unlock_busy {
-                    "Criando cofre..."
-                } else {
-                    "Criar Cofre"
-                })
-                .size(14),
+                container(
+                    text(if self.unlock_busy {
+                        "Criando cofre..."
+                    } else {
+                        "Criar Cofre"
+                    })
+                    .size(14),
+                )
+                .width(Length::Fill)
+                .center_x(Length::Fill),
             )
             .padding([10, 18])
             .width(Length::Fill)
@@ -4074,10 +4515,19 @@ impl App {
             }
 
             column![
-                text("Criar Novo Cofre Criptografado")
-                    .size(16)
-                    .color(p.text_primary),
-                text(vault_source_label).size(12).color(p.text_muted),
+                column![
+                    text("Criar Novo Cofre Criptografado")
+                        .size(16)
+                        .color(p.text_primary)
+                        .align_x(iced::alignment::Horizontal::Center),
+                    text(vault_source_label)
+                        .size(12)
+                        .color(p.text_muted)
+                        .align_x(iced::alignment::Horizontal::Center),
+                ]
+                .spacing(4)
+                .align_x(Alignment::Center)
+                .width(Length::Fill),
                 text_input(
                     "Nova Senha Mestra (mín. 8 caracteres)",
                     &self.lock_password_input
@@ -4095,15 +4545,26 @@ impl App {
                 create_btn,
             ]
             .spacing(10)
+            .width(Length::Fill)
             .into()
         };
 
         let card = container(
             column![
-                text("Remote Access Manager").size(26).color(p.text_primary),
-                text("Linux & Windows • Cofre Local + Google Drive Criptografado")
-                    .size(13)
-                    .color(p.text_muted),
+                column![
+                    app_logo(56.0),
+                    text("Remote Access Manager")
+                        .size(26)
+                        .color(p.text_primary)
+                        .align_x(iced::alignment::Horizontal::Center),
+                    text("Linux & Windows • Cofre Local + Google Drive Criptografado")
+                        .size(13)
+                        .color(p.text_muted)
+                        .align_x(iced::alignment::Horizontal::Center),
+                ]
+                .spacing(6)
+                .align_x(Alignment::Center)
+                .width(Length::Fill),
                 Space::new().height(8),
                 container(google_section)
                     .padding(14)
@@ -4115,19 +4576,25 @@ impl App {
                     .style(card_style(dark)),
             ]
             .spacing(12)
-            .max_width(520),
+            .width(Length::Fill),
         )
         .padding(24)
+        .width(Length::Fill)
+        .max_width(520)
         .style(card_style(dark));
 
-        container(scrollable(
-            container(card)
-                .width(Length::Fill)
-                .center_x(Length::Fill)
-                .padding(32),
-        ))
+        container(
+            scrollable(
+                container(card)
+                    .width(Length::Fill)
+                    .center_x(Length::Fill)
+                    .padding(32),
+            )
+            .width(Length::Fill),
+        )
         .width(Length::Fill)
         .height(Length::Fill)
+        .center_x(Length::Fill)
         .center_y(Length::Fill)
         .into()
     }
