@@ -1,0 +1,92 @@
+# Remote Access Manager
+
+Gerenciador de conexões remotas 100% nativo em **Rust** com interface gráfica **iced 0.14**, desenvolvido para **Linux** e **Windows**, com cofre **Local** separado do cofre sincronizado e criptografado na conta **Google (Gmail / Google Drive)**.
+
+## Recursos
+
+- **Protocolos suportados (modo híbrido)**:
+  - **SSH (Embutido em abas)**: cliente nativo assíncrono (`russh` + `vt100` + canvas `iced`) com suporte a cores ANSI 16/256/RGB, redimensionamento automático de PTY, scrollback, colar/copiar, autenticação por senha ou chave privada (arquivo ou PEM inline).
+  - **SFTP (Embutido em abas)**: navegador de arquivos remoto (`russh-sftp`) com navegação por diretórios, criação de pastas, exclusão, upload e download com seletor de arquivos nativo (`rfd`).
+  - **RDP (Nativo do sistema)**:
+    - **Windows**: gera arquivo `.rdp` temporário + credencial efêmera via `cmdkey` e abre `mstsc.exe` (com limpeza automática).
+    - **Linux**: detecta automaticamente `xfreerdp3`, `xfreerdp`, `sdl-freerdp`, `wlfreerdp` ou `remmina`, enviando a senha via `/from-stdin`.
+  - **VNC (Nativo do sistema)**: detecta `vncviewer`, `xtigervncviewer`, `gvncviewer`, `remmina` (Linux) ou `vncviewer.exe` / `tvnviewer.exe` (Windows).
+- **Cofre Criptografado Ponta a Ponta (Zero-Knowledge)**:
+  - Derivação de chave com **Argon2id** (`64 MiB`, `t=3`, `p=1`).
+  - Criptografia autenticada **AES-256-GCM** com metadados vinculados via **AAD** (`vault_id`, `revision`, `updated_at`).
+  - A senha mestra nunca é salva localmente nem enviada ao Google Drive.
+- **Separação entre Cofre Local e Google Drive**:
+  - Ao conectar seu Gmail, as conexões salvas na nuvem aparecem imediatamente na seção **☁ Google Drive**, enquanto as conexões salvas apenas neste computador permanecem separadas na seção **💻 Local** (com opção de mover hosts entre Local e Google Drive com 1 clique).
+- **Sincronização via Gmail + Google Drive (`appDataFolder`)**:
+  - Login OAuth 2.0 com **PKCE** e callback local (`127.0.0.1`).
+  - Armazena `rust_rdm_vault.enc` na pasta privada da aplicação (`appDataFolder`) do Google Drive do usuário, permitindo acessar e sincronizar suas conexões em qualquer computador Linux ou Windows.
+
+---
+
+## Compilação e Execução
+
+### Linux (Fedora / Ubuntu / Debian)
+
+Dependências recomendadas para clientes nativos RDP/VNC em runtime:
+
+```bash
+# Fedora
+sudo dnf install freerdp tigervnc
+
+# Ubuntu / Debian
+sudo apt install freerdp2-x11 tigervnc-viewer
+```
+
+Compilar e executar:
+
+```bash
+cargo run --release
+```
+
+### Windows
+
+No Windows 10/11, o `mstsc.exe` já vem instalado nativamente para RDP. Para VNC, instale o **TigerVNC** (opcional).
+
+```powershell
+cargo build --release
+.\target\release\rust-rdm.exe
+```
+
+---
+
+## Como Configurar o Login com Gmail (Google OAuth 2.0)
+
+Para que o aplicativo conecte à sua conta Google e salve o cofre criptografado no Google Drive:
+
+1. Acesse o [Google Cloud Console](https://console.cloud.google.com/).
+2. Crie um novo projeto (ex: `Remote Access Manager`).
+3. Vá em **APIs e serviços → Biblioteca**, pesquise **Google Drive API** e clique em **Ativar**.
+4. Vá em **APIs e serviços → Tela de permissão OAuth**:
+   - Escolha **Externo** (ou Interno se usar Google Workspace).
+   - Em **Escopos**, adicione `https://www.googleapis.com/auth/drive.appdata`, `openid`, `email` e `profile`.
+   - Se o app ficar em modo de teste, adicione o(s) seu(s) e-mail(s) `@gmail.com` em **Usuários de teste**.
+5. Vá em **APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth**:
+   - Tipo de aplicativo: **App para computador (Desktop app)**.
+   - Copie o **Client ID** (e o **Client Secret**, se exibido).
+6. No **Remote Access Manager** (na tela inicial ou em **Configurações**), cole o **Client ID** (e o Client Secret, se houver) — ou defina as variáveis de ambiente `RUSTRDM_GOOGLE_CLIENT_ID` e `RUSTRDM_GOOGLE_CLIENT_SECRET` — e clique em **Entrar com Google (Gmail)**.
+
+> **Importante:** Sempre lembre da sua **Senha Mestra**. Como o cofre é criptografado localmente antes do upload para o Google Drive, não existe recuperação caso você perca a senha mestra.
+
+---
+
+## Importar do Devolutions Remote Desktop Manager (`.rdm` / `.csv` / `.json`)
+
+Você pode migrar suas sessões diretamente do Devolutions RDM pelo botão **Importar** na barra lateral ou em **Configurações → Importar arquivo RDM...**:
+
+- **`.rdm` / `.xml`**: importa a árvore completa de pastas (`Group`), subconexões e entradas **RDP**, **SSH**, **SFTP** e **VNC** (exporte sem criptografia Master Key). Como o Devolutions protege senhas dentro de `<SafePassword>`, essas entradas são importadas sem a senha.
+- **`.csv` / `.json`**: para trazer **também as senhas**, no Devolutions RDM vá em **File → Export → Export All Entries (.csv ou .json)** marcando **Include credentials**, e importe o arquivo gerado no RustRDM.
+
+---
+
+## Verificação e Testes
+
+```bash
+cargo test
+cargo clippy --all-targets
+cargo build --release
+```

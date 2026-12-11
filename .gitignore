@@ -1,0 +1,8 @@
+/target/
+**/*.rs.bk
+*.enc
+.env
+.DS_Store
+Thumbs.db
+/backup/
+target/

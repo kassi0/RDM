@@ -1,0 +1,2472 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RDMExport>
+  <Connections>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>011f3472-f93a-4885-aea8-58f0a16b65eb</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.73 - PA - DEV - MAINFRAME</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.73</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>01c6b41e-a338-416a-87a4-006cf07401c3</ID>
+      <Name>10.21.246.179 - SGA/GLPI - HML</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Events>
+        <WarnIfAlreadyOpened>true</WarnIfAlreadyOpened>
+      </Events>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.246.179</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>SOHyhHIpzPF767nvZ3JZEA==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Servidor Autoridade CA Root Cert</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\INFRAESTRUTURA</Group>
+      <ID>02ae0bb5-8110-4fc2-9258-e4fcecbac22e</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.76 - SERVSSA03 - CA ROOT CERT</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.76</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>035b3470-454b-44a7-a250-a0130487ad19</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.120 - LARGO DO TANQUE</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.120</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\PESSOAL</Group>
+      <ID>04c1e54e-9f83-4602-9f08-4f1ae07a778c</ID>
+      <Name>ASF</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>168.75.87.231</Host>
+        <PrivateKeyType>Data</PrivateKeyType>
+        <SafePrivateKeyData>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</SafePrivateKeyData>
+        <Username>ubuntu</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>05936fe2-4c65-4ca5-9b22-1a0b19673358</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.114 - SERVER CRC</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.114</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>06e283a6-dab0-4775-bdf0-40073ee443aa</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.131 - DETRANEOMDEV</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.131</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>0c9bd35a-6abf-4945-8e28-b9d3afe85214</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.84 - DETRAN_WS_ATEND2K8</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.84</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>0dab11a0-4ea8-4f75-9c71-2d8fefd5a187</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.75 - BARBALHO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.75</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>15b7968c-05c0-4c0b-abe2-7af55d36b695</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.249 - DETRAN_BKMOBILE_INT</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.249</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>Servidores LINUX\PESSOAL</Group>
+      <ID>179e6a43-f7af-4469-8d26-a279b55cab08</ID>
+      <Name>PESSOAL</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <TemplateSourceID>1d195597-cf65-430a-aada-9c5977629e29</TemplateSourceID>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>1c4e22e3-36a4-48bd-8726-4a8709a3465d</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.183 - DETRANOPCON</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.183</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>1d3a134c-ce4b-43a1-b662-69fa2850d42e</ID>
+      <Name>ZABBIX - 10.21.246.241</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Events>
+        <WarnIfAlreadyOpened>true</WarnIfAlreadyOpened>
+      </Events>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.246.241</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>SOHyhHIpzPF767nvZ3JZEA==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>25c9d44f-cfa7-446c-a78b-b5a650c0044c</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.243 - BARRAMENTO SGCD</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.243</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>IP Secundário do Controlador de Domínio</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\DETRANDOM.TRAN</Group>
+      <ID>265d861c-bc60-4cd0-af03-4b5e0f081e3f</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.1.8 - DETRAN_AD01</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.1.8</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Serviço de Distribuição de Clínicas
+.\administrator
+Detran@123@</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-AUTONOMO</Group>
+      <ID>268159dd-1d52-47bf-835f-68b2e7b36834</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.202 - DISTRIBUIDOR</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.202</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <Domain>.</Domain>
+        <SafePassword>ybgeOqE1/dme3jsBA2We4g==</SafePassword>
+        <UserName>administrator</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>2699bddf-f1a8-401d-9539-36b1edc9863d</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.141 - DETRAN INTRANET DEV</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.141</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>276a0ddf-12c7-4596-a744-406d78659238</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.7 - PAU DA LIMA</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.7</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>ATENDE PRODUCAO</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>280a4e1b-6cfa-46a5-ab35-76b3f66f7b27</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.40 - ATENDE PRODUCAO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.40</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>28e1ecf9-84b8-4056-b0bf-577b7df8b351</ID>
+      <Name>10.21.246.151 - DOCKER</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Events>
+        <WarnIfAlreadyOpened>true</WarnIfAlreadyOpened>
+      </Events>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.246.151</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>Yx98i2YKIEP+vtZah9rGEg==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.2</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>Servidores LINUX\GOV-DIG-XVALID</Group>
+      <ID>2d8fe0e6-dafb-4f74-8353-e0342bacfe35</ID>
+      <Name>GOV-DIG-XVALID</Name>
+      <TemplateSourceID>9925aaf0-c1ce-4af3-8b84-f7389c5eb460</TemplateSourceID>
+      <GroupDetails>
+        <SafePassword>itc4GaI5xb6qzNEml6x51A==</SafePassword>
+        <UserName>detran</UserName>
+      </GroupDetails>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>2ec546cf-f25d-4c49-b957-f8da371fdd4e</ID>
+      <Name>Graylog - 10.21.246.11</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <OpenEmbedded>true</OpenEmbedded>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Font>Normal</Font>
+        <Host>10.21.246.11</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <ProxyType>Socks4</ProxyType>
+        <SafePassword>pvUoc7CeHik=</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>root</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\DMDETRAN.DTRN</Group>
+      <ID>2eccb43f-8db8-48b6-a959-fa58982e2e5b</ID>
+      <Name>DMDETRAN.DTRN</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>[10:44] Alex Fabiane do Espírito Santo
+.\administrador
+
+InfoSecretP@$$</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>306c89b2-439e-4737-b308-7ac43a39727a</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.17</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.17</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-AUTONOMO</Group>
+      <ID>309f9287-60b5-487e-a085-76f014eb6ed2</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.32 - ALTYX_DV2</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.32</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Controlador de Domínio
+.\administrator
+@829SHyv</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\DETRANDOM.TRAN</Group>
+      <ID>30bf8e6b-a09b-40dc-bba2-2d92f071d108</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.3 - DETRAN_AD01</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.3</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>31144208-c3f3-40d9-94ca-095f09c29403</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.173 - PORTALAPPINT</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.173</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>34f914ca-e306-411a-9dd9-ef482ec8362d</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.106 - GITEA</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.106</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <Domain>detrandom</Domain>
+        <SafePassword>iVqEpUxLDNblc3mSQOx8Kg==</SafePassword>
+        <UserName>cdcstelles</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>3750e48e-fa04-4cac-b551-a9cd1a23dc92</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.116</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.116</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>392b9cc2-ca96-4035-9a0a-d297523d9084</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.104</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.104</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>39d4bee8-a90e-4a68-a527-d6bca3d17fde</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.201 - DETRAN CLINICAS HML</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.201</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>3a10d134-a187-452a-816c-6f663fb1e54a</ID>
+      <Name>INSTALL-TRELLIX</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Detr@n2015!</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>3c3f49d7-847e-4d5b-b78b-6246e2613f30</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.3.251 - DETRANDBA</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.3.251</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <Domain>.</Domain>
+        <UserName>.\administrator</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>3f77306a-1980-4968-909f-c82aa207d3fb</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.239 - AR-NIPA</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.239</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Detran@123</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-AUTONOMO</Group>
+      <ID>3fcf6d31-6f3c-4d1f-9949-2f3a0862f523</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.73 - DETRANEAEDEV</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.73</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <Domain>.</Domain>
+        <UserName>.\administrator</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>45c4d805-24d3-4141-a616-010f5e02fff1</ID>
+      <Name>10.21.246.19 - SGA/GLPI - PROD</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Events>
+        <WarnIfAlreadyOpened>true</WarnIfAlreadyOpened>
+      </Events>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.246.19</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>W5SvpYN8tJKRy1pCM4LJXa8iQP2oHr/RUyWmNMpBmhg=</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>45c92dd4-cea8-4e68-8589-e7030812a611</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.238 - BDLEGPRD</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.238</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>47632a0d-8b13-4856-a82f-a36e10b7db15</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.117 - DETRANSSP</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.117</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>48f9f78d-70bc-4298-a9c7-6b6e9b367c72</ID>
+      <Name>APLICACAO-MEMBRO</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>497a2bce-85c1-4e97-9650-20a8d64dfe4e</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.233 - DETRAN_BI</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.233</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>4be28909-0a5f-4ee2-973d-9639341cb919</ID>
+      <Name>BANCO DE DADOS</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>4c324900-a81e-45bf-80b2-1fa62b64923e</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.90 - REP_SQL</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.90</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>4ca7073c-7089-4654-bf0b-75deb9a4a050</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.15 - WEB CAFE</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.15</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>4df50499-b3f5-4139-b3bf-56d3cee99e4d</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.71 - INFRA MAINFRAME</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.71</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.1</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>4ea50ef4-c4e7-4abf-bfa3-c0146caa830f</ID>
+      <Name>10.21.246.185 - DETRAN-DB-GLPI</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Events>
+        <WarnIfAlreadyOpened>true</WarnIfAlreadyOpened>
+      </Events>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.246.185</Host>
+        <HostPort>22</HostPort>
+        <SafePassword>SOHyhHIpzPGFrpXFUoaMpg==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\FILESERVER</Group>
+      <ID>4ec8cb51-ea21-47c4-8680-3d82954962bf</ID>
+      <Name>FILESERVER</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>51323407-4faf-428a-ad80-306fd5370d93</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.203</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.203</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>52bcde78-3c7c-4aa3-b839-bd144c843a3b</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.248</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.248</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>58728c40-dc3d-4c0c-9f6f-b3c685cf8857</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.240 - BARRAMENTO HML</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.240</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>58d24a20-8de2-4ee2-b7a1-f89afa7b651c</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.74 - EOM PRD</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.74</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>ATENDE HOMOLOGACAO</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>5a787672-9304-4ab1-a711-b8fcb3ef75aa</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.50 - ATENDE HML</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.50</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>5b965c05-648d-4d21-b817-bdb023d18c56</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.232</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.232</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>5bd32c81-7ea0-4b0c-a4e0-9277f8b8a95b</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.113 - DETRANSOL</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.113</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\PESSOAL</Group>
+      <ID>5d436b03-d8c9-431a-abfd-276c435c7ad9</ID>
+      <Name>VPS - Docker 217.76.62.52</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>217.76.62.52</Host>
+        <PrivateKeyType>Data</PrivateKeyType>
+        <SafePassword>pUFUh5KuYAjrHb7mihyuno1u/HTWQKfs</SafePassword>
+        <SafePrivateKeyData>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</SafePrivateKeyData>
+        <Username>root</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-AUTONOMO</Group>
+      <ID>5e030610-bb0c-44ac-a16b-4171572d65df</ID>
+      <Name>APLICACAO-AUTONOMO</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>61ae99d4-9e49-4f70-8fde-306cf633dde2</ID>
+      <Name>10.21.246.33 - IAPI - DEVHUB</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Url>10.21.246.33</Url>
+      <RDP>
+        <Domain>detrandom.tran</Domain>
+        <SafePassword>iVqEpUxLDNblc3mSQOx8Kg==</SafePassword>
+        <UserName>cdcstelles</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Controlador de Domínio</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\DETRANDOM.TRAN</Group>
+      <ID>636399f8-3dbb-47d3-a3d2-1acaa2519b7c</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.101 - SERVSSA02 - DC02</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.101</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>637cb1ff-53d2-40aa-8329-ee94fb861146</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.1.202 - DETRANFTP_HOMO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.1.202</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>InfoSecretP@ss!</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\DMDETRAN.DTRN</Group>
+      <ID>64ff6ed8-687b-43bf-889f-94de6cde43d6</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.4.67 - DETRANAR</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.4.67</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <SafePassword>yModYKG4a3NheN8eK/ZBzg==</SafePassword>
+        <UserName>administrador</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>P@$$w0rd</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\DMDETRAN.DTRN</Group>
+      <ID>6bde7664-55a8-408b-a5e1-9fa2e08484cd</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.251.10 - PRINT AUDIT ESCRIT</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.251.10</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <Domain>.</Domain>
+        <UserName>.\administrador</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS</Group>
+      <ID>6dec65a3-eb1a-448e-8ff6-e529796c719f</ID>
+      <Name>SERVIDORES WINDOWS</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <TemplateSourceID>c0b15330-db22-40fe-9820-7c67aad06e7d</TemplateSourceID>
+      <GroupDetails>
+        <Domain>detrandom.tran</Domain>
+        <SafePassword>IYt/GjrZj/uj/ZsfKDpUzg==</SafePassword>
+        <UserName>cdcstelles</UserName>
+      </GroupDetails>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>6f20e9ba-20dd-4274-a12d-61207a7664ef</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.8</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.8</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>6fb9c560-6460-47ae-8e0b-11927f426455</ID>
+      <Name>TEAMPASS - 10.21.246.209</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>10.21.246.209</Host>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>fYEi34b7cEWRHWneNvhEZw==</SafePassword>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>70d4619b-e44f-46f4-8961-8fc791a7d6a6</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.115</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.115</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Servidor REDIS homologação</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>718c84bf-bc92-4ffe-a893-2722fd31af41</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.171 - DETRAN_TOKEN_HOMO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.171</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Detr@n2020!</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\DMDETRAN.DTRN</Group>
+      <ID>72714e98-dd95-4856-a0ec-7a9706f3f1b9</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.1.48 - PRAIAGRANDE - JBOSS</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.1.48</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.2</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\GOV-DIG-XVALID</Group>
+      <ID>7480f54e-9213-4839-936d-407d6fdf9409</ID>
+      <Name>DETRAN-XVLD-SSG1 - IP: 10.21.246.63</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>10.21.246.63</Host>
+        <SafePassword>SOHyhHIpzPGFrpXFUoaMpg==</SafePassword>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>7559b0f2-ff74-4345-8130-4b48d8b774f8</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.95</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.95</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>76e5cfd6-be24-460d-9ec9-2f25a4b5e086</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.112 - DETRANECV</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.112</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INFRAESTRUTURA</Group>
+      <ID>77eeee3a-85ed-4a4a-ba21-bad60dd38f6d</ID>
+      <Name>INFRAESTRUTURA</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>786994d1-3fcb-4a70-999c-df9be31b861d</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.252 - VALERIA</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.252</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <Domain>DETRANDOM</Domain>
+        <UserName>cdcstelles</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>7b7aee69-2b4b-4068-970f-a20beb81012c</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.69 - DETRAN-BDLEGHML</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.69</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Aplicação SGCD
+Balanceador: 10.252.21.131
+
+.\administrator
+Detran@123</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>7ce8ec1e-bd5d-4da6-aa54-6e143a5e05af</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.243 - SGCD</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.243</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Banco de Dados de Produção</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>7ee50ed2-0dc4-4b90-90dc-f91742e20a26</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.89 - FEDERACAO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.89</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>7fb074b3-ec5f-4d37-a705-6d773e92b602</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.132 - DETRAN_DB_MONITORACAO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.132</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>81dce1ad-1068-4e66-b59f-06f88a86178a</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.2 - DETRAN_COMEXT</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.2</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <Domain>detrandom</Domain>
+        <SafePassword>iVqEpUxLDNblc3mSQOx8Kg==</SafePassword>
+        <UserName>cdcstelles</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INFRAESTRUTURA</Group>
+      <ID>82c540c2-52ac-45e9-93b4-2e868bd8ba26</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.22 - LOG</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.22</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\PESSOAL</Group>
+      <ID>837fefa5-ff7e-438f-8665-cf9abe9f42a9</ID>
+      <Name>DATABASE - 137.131.189.63</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Font>Normal</Font>
+        <Host>137.131.189.63</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyType>Data</PrivateKeyType>
+        <ProxyType>Socks4</ProxyType>
+        <SafePrivateKeyData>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</SafePrivateKeyData>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>ubuntu</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>83e56ad1-c014-4bba-823f-ca5d34130a9e</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.147 - DETRAN-PARCEIRO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.147</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>860b135d-d052-41d7-b845-fe8e6e039472</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.12 - ALTERYXSERVER</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.12</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>87fc45ff-c8df-4522-a2ee-5c20e954bc8b</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.182 - DSI RESTORE V5</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.182</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>8ba22a96-1599-42eb-9028-c7b68abe20d9</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.8</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.8</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>8bee3cd1-4164-4f43-99ef-e3db0117b82b</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.26</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.26</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>8e1e3f7b-f4c5-4bcd-81c3-a17fa80d5f09</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.4 - AGEXAMEDIREPRAT</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.4</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Banco de Dados de Desenvolvimento</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>94653765-4dfe-4bda-9a60-6ca0b41ec944</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.130 - RIO VERMELHO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.130</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>.\administrador
+InfoSecretP@$$</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>946adead-5dc0-4cc4-9174-af7297c69a1d</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.118 - EAEBUNDES</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.118</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Aplicação SGCD
+Balanceador: 10.252.21.131</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>94a68854-863b-49af-a941-c7a68baaaeb7</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.242 - BARRAMENTO SGCD</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.242</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>972c4e24-e851-4587-8917-248edd761526</ID>
+      <Name>10.21.3.254 - OCS</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Events>
+        <WarnIfAlreadyOpened>true</WarnIfAlreadyOpened>
+      </Events>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.3.254</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>j+RTYl2qu7zDe5qdYqOHCA==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>973380e7-5e74-4280-aa75-71c94474ca4f</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.91 - PALESTINA</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.91</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>99a3f1a3-cd56-461e-9593-e5e3b7a3abc2</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.83 - BEIRU</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.83</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-AUTONOMO</Group>
+      <ID>99e3bb3d-0a10-4e78-8578-b5eb3bc8b8ba</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.31 - ALTYX_DV1</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.31</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN</Group>
+      <ID>9ddf3c55-ee4c-4cd4-816a-43b12747c110</ID>
+      <Name>DETRAN</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\DMDETRAN.DTRN</Group>
+      <ID>9de57cef-81d5-40af-9d16-d20e9810dad5</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.1.100 - DC DMDETRAN</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.1.100</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.2</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\GOV-DIG-XVALID</Group>
+      <ID>9e81f178-ca46-4d73-ab49-d866e9b942c8</ID>
+      <Name>DETRAN-XVLD-REG - IP: 10.21.246.62</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>10.21.246.62</Host>
+        <SafePassword>SOHyhHIpzPGFrpXFUoaMpg==</SafePassword>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>9fefed3d-f711-411d-af45-66b30f506e1e</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.34 - PIRAJA</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.34</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>a427babb-5369-467a-bea5-d6a765f21644</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.198</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.198</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>a5ca5acc-9b56-4f57-8105-72780ac29a57</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.192</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.192</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\DMDETRAN.DTRN</Group>
+      <ID>a62f54a5-f5aa-4725-af65-c7a1eb3a41a7</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.4.38 - DETRANLEG</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.4.38</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.2</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\GOV-DIG-XVALID</Group>
+      <ID>aa3379ca-b0d5-456b-aceb-47c2c1b993f0</ID>
+      <Name>DETRAN-XVLD-SSGA - IP: 10.21.246.65</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>10.21.246.65</Host>
+        <SafePassword>SOHyhHIpzPGFrpXFUoaMpg==</SafePassword>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>aabeb82b-4785-4f64-84f0-ee10a6aa6393</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.146 - PROVELET</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.146</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>!opkS25oxU0H</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\DMDETRAN.DTRN</Group>
+      <ID>ab795ff2-9d5a-411d-8184-14034b31f521</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.20 - CAMPO GRANDE</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.20</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <SafePassword>+NNh1Y/rx5lEL3TR2J4A6A==</SafePassword>
+        <UserName>administrator</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>abf2cf68-5fb5-4392-b36d-f19ef8de251b</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.1 - ITAPOA - PORTAL DE SERVICOS</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.1</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>ad4fc3f0-b3d1-458c-acf9-36a7aae52416</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.163 - FACIALDEVHOM</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.163</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>af4fe162-4edd-41b6-9f31-85b9f08852d8</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.213 - DETRAN_WS_MULTI2K8</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.213</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.1</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>af66aedb-36cb-47a3-ac1c-f589eae18ba4</ID>
+      <Name>10.21.246.184 - DETRAN-WEB-GLPI</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Events>
+        <WarnIfAlreadyOpened>true</WarnIfAlreadyOpened>
+      </Events>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.246.184</Host>
+        <HostPort>22</HostPort>
+        <SafePassword>SOHyhHIpzPGFrpXFUoaMpg==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INFRAESTRUTURA</Group>
+      <ID>b3e33270-3e86-48cb-9eab-fa67797e2829</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.193 - PRINT SERVER</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.193</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>b6069a46-7741-47ac-9ceb-40addccc8680</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.1.200 - DETRANFTP</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.1.200</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <SafePassword>Rdy21mXnoP2YLvyrl0ix1g==</SafePassword>
+        <UserName>.\administrator</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>.\administrador
+InfoSecretP@$$</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>b82e2da6-dd5a-4776-810d-a23f30a07fe9</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.85 - WS CLINICAS</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.85</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>b8985286-179a-4661-b643-91c8ae38d2e3</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.24 - B.I. HOMOLOGACAO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.24</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>b916aa72-aed1-4a98-a62a-532a9114e0ec</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.5 - BACK-END MOBILE</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.5</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>b97b48d1-8c8f-4ed9-b784-4bf2985e88b3</ID>
+      <Name>10.21.246.124 - SYSLOG</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Events>
+        <WarnIfAlreadyOpened>true</WarnIfAlreadyOpened>
+      </Events>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.246.124</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>SOHyhHIpzPF767nvZ3JZEA==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Controlador de Domínio
+.\Administrator
+9E$Haq26</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\DETRANDOM.TRAN</Group>
+      <ID>b9b3abfc-bc09-466f-bc91-3dd9a2606ee1</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.10 - DETRAN_AD02</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.10</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Novo servidor Clinicas Web</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>ba753150-44dc-4bc8-9d1e-285923b19e0f</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.211 - CLINICAS WEB</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.211</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\DETRANDOM.TRAN</Group>
+      <ID>bf988002-43a0-46af-8294-c9649329fa3a</ID>
+      <Name>DETRANDOM.TRAN</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>c017767a-0db7-4954-b7be-fd976dc23b14</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.193 - PRINTSERVER</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.193</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>c03ea05c-ed69-4029-b8c5-196cf18e5ff2</ID>
+      <Name>WEBSERVICE</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>c16cda52-cf47-4867-aa10-fbc49d97b1bd</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.70 - INFRA MAINFRAME</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.70</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INFRAESTRUTURA</Group>
+      <ID>c2f722ff-e6f8-410d-adab-03c85e95d6cc</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.51 - New Trellix</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.51</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <ConnectionType>Group</ConnectionType>
+      <Group>Servidores LINUX</Group>
+      <ID>ca239656-1314-4253-adbf-8e673e1f128f</ID>
+      <Name>Servidores LINUX</Name>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>cb47f938-fcdc-4c80-b50a-2ccb42e2d293</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.162 - COMUNICACOES EXTERNAS</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.162</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>d0254605-975d-4f90-a385-86b378e42281</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.169 - REDIS</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.169</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>d22d9912-a8bb-4651-ab9f-4b10e82cba88</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.72 - PA - PRD - MAINFRAME</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.72</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\DMDETRAN.DTRN</Group>
+      <ID>d37ba3f5-a05a-43b1-bd29-d25deb7c5f84</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.2.24 - DTRB24-BAIXA PAGAMENTOS</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.2.24</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.2</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\GOV-DIG-XVALID</Group>
+      <ID>d54b24eb-7cbf-4487-b059-5a46c3526396</ID>
+      <Name>DETRAN-XVLD-SSG2 - IP: 10.21.246.64</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>10.21.246.64</Host>
+        <SafePassword>SOHyhHIpzPGFrpXFUoaMpg==</SafePassword>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.1</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>d9273ca9-60f2-41c7-ba2e-62b5dd42a41f</ID>
+      <Name>eDoc - Antigo - 10.21.1.120</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>10.21.1.120</Host>
+        <HostPort>22</HostPort>
+        <SafePassword>FUY45qT7HJ5+LIFpDxudzw==</SafePassword>
+        <Username>root</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Servidor de Arquivos 02</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\FILESERVER</Group>
+      <ID>dc4cee6d-c6c0-466c-bab2-369284cb95bd</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.21 - DETRAN_FS01</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.21</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>e07db05b-e532-40c8-9eee-c170c33b3fee</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.25 - B.I. PRODUCAO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.25</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>Group</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>e0a0c32d-729a-410a-a4ef-29d79144b2fc</ID>
+      <Name>DETRAN</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <TemplateSourceID>e067c172-55ea-4c87-9360-883d088d590c</TemplateSourceID>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\BANCO DE DADOS</Group>
+      <ID>e0eaeece-01a6-40c3-9526-67073f667d71</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.199 - ARENOSO</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.199</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>e1f95b49-7850-4adf-96cc-6d8028f45b62</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.191 - DETRAN_BIOFAC</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.191</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>e327eaa1-79ec-41f7-94a7-9e36c6a0b578</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.85 - DETRAN_WS_CLINICAS2K8</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.85</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>e3714cc9-b22a-45c9-878d-1a32db95ae66</ID>
+      <Name>eDoc - 10.21.246.125</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Font>Normal</Font>
+        <Host>10.21.246.125</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <ProxyType>Socks4</ProxyType>
+        <SafePassword>8T+6NqlU9BBa+FV6nd7qUQ==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detranba</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\WEBSERVICE</Group>
+      <ID>e3fd64b4-1ece-445a-9fa0-0251d7ff2cbd</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.16</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.16</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>e4e1015b-cc15-431a-978e-0a0d72dae096</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.170 - MCP</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.170</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2026.2</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\GOV-DIG-XVALID</Group>
+      <ID>e4e785bb-e513-40ce-abbe-5df85acd4c08</ID>
+      <Name>DETRAN-XVLD-DIR - IP: 10.21.246.61</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>10.21.246.61</Host>
+        <SafePassword>SOHyhHIpzPGFrpXFUoaMpg==</SafePassword>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>VER A SENHA COM CLAUDEMIR</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-AUTONOMO</Group>
+      <ID>e6a9f468-f60c-4db9-883e-08f64eeb9360</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.1.126 - BIOMETRIA - SEM SENHA</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.1.126</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <UserName>administrador</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>ebddfc95-b8b4-48d7-a660-db29867ccaa5</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.247</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.247</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>ece4fbce-e2cb-472c-986e-14e80728be37</ID>
+      <Name>10.21.215.10 - PC-SEDE-URLSEGURA</Name>
+      <PinEmbeddedMode>False</PinEmbeddedMode>
+      <OpenEmbedded>true</OpenEmbedded>
+      <MetaInformation>
+        <Prefix>Mr.</Prefix>
+      </MetaInformation>
+      <Terminal>
+        <Host>10.21.215.10</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>j+RTYl2qu7zDe5qdYqOHCA==</SafePassword>
+        <TCPKeepaliveInterval>1</TCPKeepaliveInterval>
+        <Username>detran</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>ef3ad359-ab43-4f99-9bc5-d5530136c093</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.231 - DETRANBDLINCLOG</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.231</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\DETRAN</Group>
+      <ID>f4bd2489-a8d3-4096-b201-2604a0bba3af</ID>
+      <Name>eDoc Legado ATUAL - 10.21.246.77 (root)</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>10.21.246.77</Host>
+        <HostPort>22</HostPort>
+        <PrivateKeyPromptForPassPhrase>false</PrivateKeyPromptForPassPhrase>
+        <SafePassword>KIF2T1S+plJFimSHhowOlQ==</SafePassword>
+        <Username>root</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Console WSUS</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\INFRAESTRUTURA</Group>
+      <ID>f511f587-2c7d-460a-8000-ab801fbed226</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.251 - WSUS</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.251</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>.\administrator
+Detran@123</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\INSTALL-TRELLIX</Group>
+      <ID>f6e043d4-55fb-4e94-aed1-3bde4aa9bc76</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.6 - WEBWDETRAN4</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.6</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-MEMBRO</Group>
+      <ID>f6f04c46-fd4f-4e10-8792-597525a19303</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.246.13 - ALTERYXCONNECT</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.246.13</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>RDPConfigured</ConnectionType>
+      <Description>Detr@ndev2020</Description>
+      <Group>SERVIDORES WINDOWS\DETRAN\APLICACAO-AUTONOMO</Group>
+      <ID>f7c1fb78-0320-476e-a895-9f33334ca47f</ID>
+      <KeyboardHook>OnTheLocalComputer</KeyboardHook>
+      <Name>10.21.1.49 - PRAIAGRANDE01</Name>
+      <OpenEmbedded>true</OpenEmbedded>
+      <AuthentificationLevel>ConnectDontWarnMe</AuthentificationLevel>
+      <ScreenColor>C24Bits</ScreenColor>
+      <SoundHook>BringToThisComputer</SoundHook>
+      <Url>10.21.1.49</Url>
+      <UsesHardDrives>false</UsesHardDrives>
+      <RDP>
+        <AudioCaptureRedirectionMode>true</AudioCaptureRedirectionMode>
+        <Domain>.</Domain>
+        <UserName>.\administrator</UserName>
+      </RDP>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\PESSOAL</Group>
+      <ID>f81f65cf-44de-41f6-bab4-9fd3d10005f3</ID>
+      <Name>NGINX - 150.230.67.6</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>150.230.67.6</Host>
+        <PrivateKeyType>Data</PrivateKeyType>
+        <SafePrivateKeyData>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</SafePrivateKeyData>
+        <Username>ubuntu</Username>
+      </Terminal>
+    </Connection>
+    <Connection>
+      <AppVersion>2025.3</AppVersion>
+      <ConnectionType>SSHShell</ConnectionType>
+      <Group>Servidores LINUX\PESSOAL</Group>
+      <ID>f99b9e83-766a-4c7d-8b37-966babf7df92</ID>
+      <Name>DISCORD BOTS</Name>
+      <Status>{B299F468-BC24-43cb-9417-4FEDFC813E7C}</Status>
+      <OpenEmbedded>true</OpenEmbedded>
+      <Terminal>
+        <Host>136.248.116.245</Host>
+        <PrivateKeyType>Data</PrivateKeyType>
+        <SafePrivateKeyData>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</SafePrivateKeyData>
+        <Username>rocky</Username>
+      </Terminal>
+    </Connection>
+  </Connections>
+  <DatabaseID>9ac028ec-f209-44e3-87f0-11bb81d43b8b</DatabaseID>
+  <Version>2</Version>
+</RDMExport>
