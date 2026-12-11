@@ -46,17 +46,32 @@ pub fn view_host_details<'a>(
             .padding([8, 16])
             .style(secondary_button(dark))
             .on_press(Message::OpenSftpForHost(conn.id)),
-        button(text("Editar").size(13))
-            .padding([8, 16])
-            .style(secondary_button(dark))
-            .on_press(Message::OpenEditConnectionModal(conn.id)),
-        button(text("Mover").size(13))
-            .padding([8, 16])
-            .style(secondary_button(dark))
-            .on_press(Message::StartQuickMoveHost(conn.id)),
     ]
     .spacing(8)
     .align_y(Alignment::Center);
+
+    if conn.protocol == Protocol::Rdp {
+        actions_row = actions_row.push(
+            button(text("Abrir Externo").size(13))
+                .padding([8, 14])
+                .style(secondary_button(dark))
+                .on_press(Message::LaunchExternalRdpById(conn.id)),
+        );
+    }
+
+    actions_row = actions_row
+        .push(
+            button(text("Editar").size(13))
+                .padding([8, 16])
+                .style(secondary_button(dark))
+                .on_press(Message::OpenEditConnectionModal(conn.id)),
+        )
+        .push(
+            button(text("Mover").size(13))
+                .padding([8, 16])
+                .style(secondary_button(dark))
+                .on_press(Message::StartQuickMoveHost(conn.id)),
+        );
 
     if scope == StorageScope::Local && app.drive_vault.is_some() {
         actions_row = actions_row.push(

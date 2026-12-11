@@ -1,0 +1,63 @@
+%global debug_package %{nil}
+%define _build_id_links none
+
+Name:           remote-access-manager
+Version:        0.1.0
+Release:        1%{?dist}
+Summary:        Gerenciador de conexões remotas (RDP, SSH, SFTP, VNC) em Rust com cofre criptografado e Google Drive
+License:        MIT
+URL:            https://github.com/cdcstelles/remote-access-manager
+
+Source0:        remote-access-manager
+Source1:        remote-access-manager.desktop
+Source2:        remote-access-manager.svg
+Source3:        README.md
+
+# Clientes remotos nativos (RDP/VNC) e bibliotecas gráficas/sistema
+Requires:       freerdp
+Requires:       tigervnc
+Requires:       libxkbcommon
+Requires:       fontconfig
+Requires:       libwayland-client
+Requires:       libX11
+Requires:       mesa-libEGL
+Requires:       vulkan-loader
+Recommends:     xdg-desktop-portal
+
+%description
+Remote Access Manager é um gerenciador nativo de conexões remotas escrito em
+Rust com interface gráfica iced. Suporta SSH (terminal embutido), SFTP
+(navegador de arquivos embutido), RDP (via FreeRDP) e VNC (via TigerVNC),
+além de importação do Devolutions RDM (.rdm/.csv/.json), cofre local separado
+e sincronização criptografada ponta a ponta (Argon2id + AES-256-GCM) no
+Google Drive via login Gmail.
+
+%prep
+# Binário e assets já compilados/preparados em SOURCES
+
+%build
+# Compilado previamente via Cargo --release
+
+%install
+install -Dm755 %{SOURCE0} %{buildroot}%{_bindir}/remote-access-manager
+install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/applications/remote-access-manager.desktop
+install -Dm644 %{SOURCE2} %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/remote-access-manager.svg
+install -Dm644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/README.md
+
+%post
+/usr/bin/update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
+/usr/bin/gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor >/dev/null 2>&1 || :
+
+%postun
+/usr/bin/update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
+/usr/bin/gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor >/dev/null 2>&1 || :
+
+%files
+%doc %{_docdir}/%{name}/README.md
+%{_bindir}/remote-access-manager
+%{_datadir}/applications/remote-access-manager.desktop
+%{_datadir}/icons/hicolor/scalable/apps/remote-access-manager.svg
+
+%changelog
+* Fri Dec 11 2026 Remote Access Manager Maintainers <dev@localhost> - 0.1.0-1
+- Pacote RPM inicial para Fedora com dependências nativas (RDP/VNC/Wayland/X11/Vulkan)

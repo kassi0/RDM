@@ -1,7 +1,10 @@
 /target/
+/dist/
 **/*.rs.bk
 *.enc
 .env
+client_secret_*.json
+.xdp-*
 .DS_Store
 Thumbs.db
 /backup/

@@ -117,18 +117,70 @@ pub fn write_private_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
         fs::create_dir_all(parent)?;
     }
 
-    let tmp_path = path.with_extension("tmp");
-    fs::write(&tmp_path, bytes)
-        .with_context(|| format!("Falha ao gravar arquivo temporário {}", tmp_path.display()))?;
+    let file_name = path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("file");
+    let tmp_path = path.with_file_name(format!(".{file_name}.{}.tmp", uuid::Uuid::new_v4()));
+
+    if let Err(err) = fs::write(&tmp_path, bytes) {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(err).with_context(|| {
+            format!("Falha ao gravar arquivo temporário {}", tmp_path.display())
+        });
+    }
 
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let perms = fs::Permissions::from_mode(0o600);
-        fs::set_permissions(&tmp_path, perms)?;
+        if let Err(err) = fs::set_permissions(&tmp_path, perms) {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(err).with_context(|| {
+                format!("Falha ao definir permissões em {}", tmp_path.display())
+            });
+        }
     }
 
-    fs::rename(&tmp_path, path)
-        .with_context(|| format!("Falha ao mover {} para {}", tmp_path.display(), path.display()))?;
+    if let Err(err) = fs::rename(&tmp_path, path) {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(err).with_context(|| {
+            format!(
+                "Falha ao mover {} para {}",
+                tmp_path.display(),
+                path.display()
+            )
+        });
+    }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn concurrent_write_private_atomic_is_race_free() {
+        let dir = std::env::temp_dir().join(format!("rustrdm_atomic_test_{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let target = dir.join("drive_vault.enc");
+
+        let mut handles = Vec::new();
+        for t in 0..8 {
+            let path = target.clone();
+            handles.push(std::thread::spawn(move || {
+                for i in 0..10 {
+                    let payload = format!("thread-{t}-iter-{i}");
+                    write_private_atomic(&path, payload.as_bytes()).unwrap();
+                }
+            }));
+        }
+        for h in handles {
+            h.join().unwrap();
+        }
+
+        let content = fs::read_to_string(&target).unwrap();
+        assert!(content.starts_with("thread-"));
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

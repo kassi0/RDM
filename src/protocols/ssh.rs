@@ -4,7 +4,7 @@ use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
 use futures::SinkExt;
 use russh::client;
-use russh::keys::{decode_secret_key, load_secret_key, HashAlg, PrivateKeyWithHashAlg, PublicKeyOrCertificate};
+use russh::keys::{decode_secret_key, load_secret_key, HashAlg, PrivateKeyWithHashAlg, PublicKey};
 use russh::ChannelMsg;
 use std::sync::Arc;
 use std::time::Duration;
@@ -37,16 +37,9 @@ impl client::Handler for SshClientHandler {
 
     async fn check_server_key(
         &mut self,
-        server_public_key: &PublicKeyOrCertificate,
+        server_public_key: &PublicKey,
     ) -> std::result::Result<bool, Self::Error> {
-        let fp = match server_public_key {
-            PublicKeyOrCertificate::PublicKey { key, .. } => {
-                key.fingerprint(HashAlg::Sha256).to_string()
-            }
-            PublicKeyOrCertificate::Certificate(cert) => {
-                cert.public_key().fingerprint(HashAlg::Sha256).to_string()
-            }
-        };
+        let fp = server_public_key.fingerprint(HashAlg::Sha256).to_string();
         let mut guard = self.fingerprint.lock().await;
         *guard = fp;
         Ok(true)

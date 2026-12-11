@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Remote Access Manager
+GenericName=Gerenciador de Conexões Remotas
+Comment=Gerenciador de conexões remotas (RDP, SSH, SFTP, VNC) com cofre criptografado e Google Drive
+Exec=/usr/bin/remote-access-manager
+Icon=remote-access-manager
+Terminal=false
+Type=Application
+Categories=Network;RemoteAccess;System;
+Keywords=rdp;ssh;sftp;vnc;remote;desktop;manager;
+StartupNotify=true
+StartupWMClass=remote-access-manager

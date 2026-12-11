@@ -6,6 +6,7 @@ use crate::crypto::{
 };
 use crate::model::{AuthMethod, ConnectionEntry, Folder, Protocol, Vault};
 use crate::protocols::rdp;
+use crate::protocols::rdp_client::{self, RdpCommand, RdpEvent, RdpMouseButton};
 use crate::protocols::sftp::{parent_remote_path, SftpEntry, SftpHandle};
 use crate::protocols::ssh::{
     spawn_ssh_stream, Osc52Action, Osc52Scanner, SshCommand, SshEvent,
@@ -15,15 +16,16 @@ use crate::theme::{
     card_style, input_style, main_bg, palette, primary_button, secondary_button, status_bar_style,
 };
 use crate::ui::{
-    connection_form, dashboard, folder_form, host_details, settings_view, sftp_view, sidebar,
-    ssh_view, tab_bar,
+    connection_form, dashboard, folder_form, host_details, rdp_prompt, rdp_view, settings_view,
+    sftp_view, sidebar, ssh_view, tab_bar,
 };
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
 use iced::widget::{
-    button, canvas, column, container, row, scrollable, text, text_input, Space,
+    button, canvas, column, container, row, scrollable, stack, text, text_input, Space,
 };
 use iced::{Alignment, Element, Length, Subscription, Task, Theme};
+use std::collections::HashMap;
 use std::num::NonZeroU16;
 use std::path::PathBuf;
 use tokio::sync::mpsc;
@@ -69,9 +71,36 @@ pub enum Screen {
 pub enum TabKind {
     Dashboard,
     HostDetails,
+    Rdp(Uuid),
     Ssh(Uuid),
     Sftp(Uuid),
     Settings,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RdpStatus {
+    Connecting(String),
+    Connected,
+    Disconnected(String),
+    Error(String),
+}
+
+pub struct RdpSessionState {
+    pub id: Uuid,
+    pub connection: ConnectionEntry,
+    pub title: String,
+    pub address: String,
+    pub status: RdpStatus,
+    pub desktop_width: u16,
+    pub desktop_height: u16,
+    pub viewport_size: (u16, u16),
+    pub frame_allocation: Option<iced::widget::image::Allocation>,
+    pub frame_allocating: bool,
+    pub frame_gen: u64,
+    pub pending_frame: Option<(u16, u16, Vec<u8>)>,
+    pub cmd_tx: Option<mpsc::UnboundedSender<RdpCommand>>,
+    pub task_handle: Option<iced::task::Handle>,
+    pub pressed_unicode: HashMap<iced::keyboard::key::Code, char>,
 }
 
 #[derive(Debug, Clone)]
@@ -327,6 +356,19 @@ pub enum ConfirmDeleteTarget {
 }
 
 #[derive(Debug, Clone)]
+pub struct RdpPromptState {
+    pub connection: ConnectionEntry,
+    pub save_history: bool,
+    pub saved_scope: Option<StorageScope>,
+    pub username: String,
+    pub domain: String,
+    pub password: String,
+    pub show_password: bool,
+    pub save_credentials: bool,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone)]
 pub struct UnlockOutcome {
     pub local_vault: Vault,
     pub local_key: DerivedVaultKey,
@@ -463,6 +505,29 @@ pub enum Message {
     HostClicked(Uuid),
     ConnectById(Uuid),
     OpenSftpForHost(Uuid),
+    RdpMonitorDone(Option<String>),
+    RdpPromptUsernameChanged(String),
+    RdpPromptDomainChanged(String),
+    RdpPromptPasswordChanged(String),
+    RdpPromptToggleShowPassword,
+    RdpPromptSaveCredentialsChanged(bool),
+    RdpPromptSubmit,
+    RdpPromptConnectWithoutPassword,
+    RdpPromptCancel,
+    CloseRdpTab(Uuid),
+    RdpStreamEvent(Uuid, RdpEvent),
+    RdpFrameAllocated(Uuid, u64, u16, u16, Result<iced::widget::image::Allocation, String>),
+    RdpMouseMove(Uuid, u16, u16),
+    RdpMouseButton(Uuid, RdpMouseButton, bool),
+    RdpMouseWheel(Uuid, bool, i16),
+    RdpViewportMeasured(Uuid, u16, u16),
+    RdpSendCtrlAltDel(Uuid),
+    RdpPushClipboardRequest(Uuid),
+    RdpPushClipboardData(Uuid, Option<String>),
+    RdpFitResolution(Uuid),
+    RdpReconnect(Uuid),
+    RdpOpenExternal(Uuid),
+    LaunchExternalRdpById(Uuid),
     ToggleDetailShowPassword,
     CopyToClipboard(String, String),
     CloseSshTab(Uuid),
@@ -567,6 +632,7 @@ pub struct App {
     pub quick_move_host: Option<QuickMoveHostState>,
     pub quick_rename_host: Option<QuickRenameHostState>,
     pub confirm_delete: Option<ConfirmDeleteTarget>,
+    pub rdp_prompt: Option<RdpPromptState>,
     pub import_scope: StorageScope,
 
     // Quick connect
@@ -577,9 +643,11 @@ pub struct App {
     pub quick_password: String,
 
     // Active sessions
+    pub rdp_sessions: Vec<RdpSessionState>,
     pub ssh_sessions: Vec<SshSessionState>,
     pub sftp_sessions: Vec<SftpSessionState>,
     pub terminal_focused: bool,
+    pub rdp_focused: bool,
 
     // Settings password change
     pub change_pw_current: String,
@@ -672,15 +740,18 @@ impl App {
             quick_move_host: None,
             quick_rename_host: None,
             confirm_delete: None,
+            rdp_prompt: None,
             import_scope: default_import,
             quick_protocol: Protocol::Ssh,
             quick_host: String::new(),
             quick_port: Protocol::Ssh.default_port().to_string(),
             quick_username: String::new(),
             quick_password: String::new(),
+            rdp_sessions: Vec::new(),
             ssh_sessions: Vec::new(),
             sftp_sessions: Vec::new(),
             terminal_focused: false,
+            rdp_focused: false,
             change_pw_current: String::new(),
             change_pw_new: String::new(),
             change_pw_confirm: String::new(),
@@ -898,7 +969,113 @@ impl App {
         )
     }
 
+    fn launch_rdp_external(&mut self, conn: ConnectionEntry) -> Task<Message> {
+        match rdp::launch_rdp(&conn, &self.config.custom_rdp_binary) {
+            Ok(launched) => {
+                self.set_status(launched.status_message, false);
+                #[cfg(not(target_os = "windows"))]
+                if let Some(monitor) = launched.monitor {
+                    return Task::perform(
+                        async move {
+                            tokio::task::spawn_blocking(move || rdp::wait_rdp_monitor(monitor))
+                                .await
+                                .ok()
+                                .flatten()
+                        },
+                        Message::RdpMonitorDone,
+                    );
+                }
+            }
+            Err(e) => self.set_status(e.to_string(), true),
+        }
+        Task::none()
+    }
+
+    fn launch_rdp_now(&mut self, mut conn: ConnectionEntry, save_history: bool) -> Task<Message> {
+        let mut sync_task = Task::none();
+        if save_history {
+            if let Some((scope, _)) = self.find_connection(conn.id) {
+                if let Some(v) = self.vault_mut(scope) {
+                    v.mark_connected(conn.id);
+                }
+                sync_task = self.save_scope_async(scope);
+            }
+        }
+
+        if conn.name.trim().is_empty() {
+            conn.name = conn.host.trim().to_string();
+        }
+        let session_id = Uuid::new_v4();
+        let req_w = u16::try_from(conn.rdp.width.max(640)).unwrap_or(1280);
+        let req_h = u16::try_from(conn.rdp.height.max(480)).unwrap_or(720);
+        let (init_w, init_h) = rdp_client::clamp_even_resolution(req_w, req_h);
+        let address = rdp::format_rdp_target(&conn.host, conn.port);
+        let title = conn.name.clone();
+
+        let stream = rdp_client::spawn_rdp_stream(conn.clone(), init_w, init_h);
+        let (stream_task, handle) =
+            Task::run(stream, move |evt| Message::RdpStreamEvent(session_id, evt)).abortable();
+
+        self.rdp_sessions.push(RdpSessionState {
+            id: session_id,
+            connection: conn,
+            title,
+            address: address.clone(),
+            status: RdpStatus::Connecting(format!("Conectando em {address}...")),
+            desktop_width: init_w,
+            desktop_height: init_h,
+            viewport_size: (init_w, init_h),
+            frame_allocation: None,
+            frame_allocating: false,
+            frame_gen: 0,
+            pending_frame: None,
+            cmd_tx: None,
+            task_handle: Some(handle),
+            pressed_unicode: HashMap::new(),
+        });
+        self.active_tab = TabKind::Rdp(session_id);
+        self.rdp_focused = true;
+        self.terminal_focused = false;
+        self.set_status(format!("Conectando RDP em {address}..."), false);
+        Task::batch([sync_task, stream_task])
+    }
+
     fn launch_connection(&mut self, mut conn: ConnectionEntry, save_history: bool) -> Task<Message> {
+        if conn.protocol == Protocol::Rdp {
+            if conn.host.trim().is_empty() {
+                self.set_status("Informe o host/IP para conectar via RDP.", true);
+                return Task::none();
+            }
+            if conn.username.trim().is_empty() || conn.password.is_empty() {
+                let saved_scope = if save_history {
+                    self.find_connection(conn.id).map(|(s, _)| s)
+                } else {
+                    None
+                };
+                let username = conn.username.clone();
+                let domain = conn.rdp.domain.clone();
+                let password = conn.password.clone();
+                let initial_id = if username.trim().is_empty() {
+                    rdp_prompt::RDP_PROMPT_USER_ID
+                } else {
+                    rdp_prompt::RDP_PROMPT_PASS_ID
+                };
+                self.rdp_prompt = Some(RdpPromptState {
+                    connection: conn,
+                    save_history,
+                    saved_scope,
+                    username,
+                    domain,
+                    password,
+                    show_password: false,
+                    save_credentials: false,
+                    error: None,
+                });
+                return iced::widget::operation::focus(iced::widget::Id::new(initial_id));
+            }
+            return self.launch_rdp_now(conn, save_history);
+        }
+
         let mut sync_task = Task::none();
         if save_history {
             if let Some((scope, _)) = self.find_connection(conn.id) {
@@ -910,13 +1087,7 @@ impl App {
         }
 
         match conn.protocol {
-            Protocol::Rdp => {
-                match rdp::launch_rdp(&conn, &self.config.custom_rdp_binary) {
-                    Ok(msg) => self.set_status(msg, false),
-                    Err(e) => self.set_status(e.to_string(), true),
-                }
-                sync_task
-            }
+            Protocol::Rdp => unreachable!(),
             Protocol::Vnc => {
                 match vnc::launch_vnc(&conn, &self.config.custom_vnc_binary) {
                     Ok(msg) => self.set_status(msg, false),
@@ -967,6 +1138,7 @@ impl App {
                 });
                 self.active_tab = TabKind::Ssh(session_id);
                 self.terminal_focused = true;
+                self.rdp_focused = false;
                 self.set_status("Conectando sessão SSH...", false);
                 Task::batch([sync_task, stream_task])
             }
@@ -995,6 +1167,7 @@ impl App {
                 });
                 self.active_tab = TabKind::Sftp(session_id);
                 self.terminal_focused = false;
+                self.rdp_focused = false;
 
                 let sftp_task = Task::perform(
                     async move {
@@ -1432,9 +1605,18 @@ impl App {
             Message::SelectTab(tab) => {
                 self.active_tab = tab;
                 self.terminal_focused = matches!(tab, TabKind::Ssh(_));
+                self.rdp_focused = matches!(tab, TabKind::Rdp(_));
                 Task::none()
             }
             Message::LockVault => {
+                for s in &self.rdp_sessions {
+                    if let Some(tx) = &s.cmd_tx {
+                        let _ = tx.send(RdpCommand::Disconnect);
+                    }
+                    if let Some(h) = &s.task_handle {
+                        h.abort();
+                    }
+                }
                 for s in &self.ssh_sessions {
                     if let Some(tx) = &s.cmd_tx {
                         let _ = tx.send(SshCommand::Disconnect);
@@ -1448,13 +1630,16 @@ impl App {
                         h.disconnect();
                     }
                 }
+                self.rdp_sessions.clear();
                 self.ssh_sessions.clear();
                 self.sftp_sessions.clear();
+                self.rdp_focused = false;
                 self.connection_form = None;
                 self.folder_form = None;
                 self.quick_move_host = None;
                 self.quick_rename_host = None;
                 self.confirm_delete = None;
+                self.rdp_prompt = None;
                 self.selected_connection_id = None;
                 self.last_host_click = None;
                 self.detail_show_password = false;
@@ -2283,6 +2468,7 @@ impl App {
                 self.connection_form = None;
                 self.folder_form = None;
                 self.terminal_focused = false;
+                self.rdp_focused = false;
 
                 if is_double_click {
                     self.last_host_click = None;
@@ -2305,6 +2491,349 @@ impl App {
                 if let Some((_, conn)) = self.find_connection(id) {
                     let sftp_conn = build_sftp_entry_from_host(conn);
                     return self.launch_connection(sftp_conn, false);
+                }
+                Task::none()
+            }
+            Message::RdpMonitorDone(Some(err)) => {
+                self.set_status(err, true);
+                Task::none()
+            }
+            Message::RdpMonitorDone(None) => Task::none(),
+            Message::RdpPromptUsernameChanged(v) => {
+                if let Some(p) = &mut self.rdp_prompt {
+                    p.username = v;
+                    p.error = None;
+                }
+                Task::none()
+            }
+            Message::RdpPromptDomainChanged(v) => {
+                if let Some(p) = &mut self.rdp_prompt {
+                    p.domain = v;
+                    p.error = None;
+                }
+                Task::none()
+            }
+            Message::RdpPromptPasswordChanged(v) => {
+                if let Some(p) = &mut self.rdp_prompt {
+                    p.password = v;
+                    p.error = None;
+                }
+                Task::none()
+            }
+            Message::RdpPromptToggleShowPassword => {
+                if let Some(p) = &mut self.rdp_prompt {
+                    p.show_password = !p.show_password;
+                }
+                Task::none()
+            }
+            Message::RdpPromptSaveCredentialsChanged(v) => {
+                if let Some(p) = &mut self.rdp_prompt {
+                    p.save_credentials = v;
+                }
+                Task::none()
+            }
+            Message::RdpPromptCancel => {
+                self.rdp_prompt = None;
+                Task::none()
+            }
+            Message::RdpPromptSubmit => {
+                let Some(mut prompt) = self.rdp_prompt.take() else {
+                    return Task::none();
+                };
+                if prompt.username.trim().is_empty() {
+                    prompt.error = Some("Informe o usuário ou clique em 'Sem senha'.".into());
+                    self.rdp_prompt = Some(prompt);
+                    return Task::none();
+                }
+                let (user, dom) = rdp::normalize_rdp_credentials(&prompt.username, &prompt.domain);
+                let mut conn = prompt.connection;
+                conn.username = user.clone();
+                conn.rdp.domain = dom.clone();
+                conn.password = prompt.password.clone();
+                if prompt.save_credentials {
+                    if let Some(scope) = prompt.saved_scope {
+                        if let Some(v) = self.vault_mut(scope) {
+                            if let Some(mut updated) =
+                                v.connections.iter().find(|c| c.id == conn.id).cloned()
+                            {
+                                updated.username = user;
+                                updated.rdp.domain = dom;
+                                updated.password = prompt.password;
+                                v.upsert_connection(updated);
+                            }
+                        }
+                    }
+                }
+                self.launch_rdp_now(conn, prompt.save_history)
+            }
+            Message::RdpPromptConnectWithoutPassword => {
+                let Some(prompt) = self.rdp_prompt.take() else {
+                    return Task::none();
+                };
+                let (user, dom) = rdp::normalize_rdp_credentials(&prompt.username, &prompt.domain);
+                let mut conn = prompt.connection;
+                conn.username = user;
+                conn.rdp.domain = dom;
+                conn.password.clear();
+                self.launch_rdp_now(conn, prompt.save_history)
+            }
+            Message::CloseRdpTab(id) => {
+                if let Some(pos) = self.rdp_sessions.iter().position(|s| s.id == id) {
+                    let s = self.rdp_sessions.remove(pos);
+                    if let Some(tx) = s.cmd_tx {
+                        let _ = tx.send(RdpCommand::Disconnect);
+                    }
+                    if let Some(h) = s.task_handle {
+                        h.abort();
+                    }
+                }
+                if self.active_tab == TabKind::Rdp(id) {
+                    self.active_tab = TabKind::Dashboard;
+                    self.rdp_focused = false;
+                }
+                Task::none()
+            }
+            Message::RdpStreamEvent(id, evt) => {
+                let mut pending_status: Option<(String, bool)> = None;
+                let mut follow_up: Vec<Task<Message>> = Vec::new();
+                if let Some(session) = self.rdp_sessions.iter_mut().find(|s| s.id == id) {
+                    match evt {
+                        RdpEvent::Status(msg) => {
+                            session.status = RdpStatus::Connecting(msg);
+                        }
+                        RdpEvent::Connected {
+                            width,
+                            height,
+                            cmd_tx,
+                        } => {
+                            session.desktop_width = width;
+                            session.desktop_height = height;
+                            session.cmd_tx = Some(cmd_tx);
+                            session.status = RdpStatus::Connected;
+                            pending_status = Some((
+                                format!(
+                                    "Conectado via RDP em {} ({width}×{height})",
+                                    session.address
+                                ),
+                                false,
+                            ));
+                        }
+                        RdpEvent::Frame {
+                            width,
+                            height,
+                            rgba,
+                        } => {
+                            if rgba.len() == usize::from(width) * usize::from(height) * 4 {
+                                if session.frame_allocating {
+                                    session.pending_frame = Some((width, height, rgba));
+                                } else {
+                                    session.frame_allocating = true;
+                                    let gen = session.frame_gen;
+                                    let handle = iced::widget::image::Handle::from_rgba(
+                                        u32::from(width),
+                                        u32::from(height),
+                                        rgba,
+                                    );
+                                    follow_up.push(iced::widget::image::allocate(handle).map(
+                                        move |res| {
+                                            Message::RdpFrameAllocated(
+                                                id,
+                                                gen,
+                                                width,
+                                                height,
+                                                res.map_err(|e| format!("{e:?}")),
+                                            )
+                                        },
+                                    ));
+                                }
+                            }
+                        }
+                        RdpEvent::DesktopResized { width, height } => {
+                            session.desktop_width = width;
+                            session.desktop_height = height;
+                        }
+                        RdpEvent::RemoteClipboardText(text) => {
+                            if session.connection.rdp.clipboard {
+                                follow_up.push(iced::clipboard::write(text));
+                            }
+                        }
+                        RdpEvent::Disconnected(reason) => {
+                            session.status = RdpStatus::Disconnected(reason);
+                            session.cmd_tx = None;
+                        }
+                        RdpEvent::Error(err) => {
+                            session.status = RdpStatus::Error(err.clone());
+                            session.cmd_tx = None;
+                            pending_status = Some((err, true));
+                        }
+                    }
+                }
+                if let Some((msg, is_err)) = pending_status {
+                    self.set_status(msg, is_err);
+                }
+                if follow_up.is_empty() {
+                    Task::none()
+                } else {
+                    Task::batch(follow_up)
+                }
+            }
+            Message::RdpFrameAllocated(id, gen, width, height, res) => {
+                let Some(session) = self.rdp_sessions.iter_mut().find(|s| s.id == id) else {
+                    return Task::none();
+                };
+                if session.frame_gen != gen {
+                    return Task::none();
+                }
+                session.frame_allocating = false;
+                if let Ok(allocation) = res {
+                    session.frame_allocation = Some(allocation);
+                    session.desktop_width = width;
+                    session.desktop_height = height;
+                }
+                if let Some((pw, ph, prgba)) = session.pending_frame.take() {
+                    if prgba.len() == usize::from(pw) * usize::from(ph) * 4 {
+                        session.frame_allocating = true;
+                        let next_gen = session.frame_gen;
+                        let handle = iced::widget::image::Handle::from_rgba(
+                            u32::from(pw),
+                            u32::from(ph),
+                            prgba,
+                        );
+                        return iced::widget::image::allocate(handle).map(move |r| {
+                            Message::RdpFrameAllocated(
+                                id,
+                                next_gen,
+                                pw,
+                                ph,
+                                r.map_err(|e| format!("{e:?}")),
+                            )
+                        });
+                    }
+                }
+                Task::none()
+            }
+            Message::RdpMouseMove(id, x, y) => {
+                if let Some(session) = self.rdp_sessions.iter().find(|s| s.id == id) {
+                    if let Some(tx) = &session.cmd_tx {
+                        let _ = tx.send(RdpCommand::MouseMove { x, y });
+                    }
+                }
+                Task::none()
+            }
+            Message::RdpMouseButton(id, button, pressed) => {
+                if pressed && self.active_tab == TabKind::Rdp(id) {
+                    self.rdp_focused = true;
+                    self.terminal_focused = false;
+                }
+                if let Some(session) = self.rdp_sessions.iter().find(|s| s.id == id) {
+                    if let Some(tx) = &session.cmd_tx {
+                        let _ = tx.send(RdpCommand::MouseButton { button, pressed });
+                    }
+                }
+                Task::none()
+            }
+            Message::RdpMouseWheel(id, vertical, steps) => {
+                if let Some(session) = self.rdp_sessions.iter().find(|s| s.id == id) {
+                    if let Some(tx) = &session.cmd_tx {
+                        let _ = tx.send(RdpCommand::MouseWheel { vertical, steps });
+                    }
+                }
+                Task::none()
+            }
+            Message::RdpViewportMeasured(id, w, h) => {
+                if let Some(session) = self.rdp_sessions.iter_mut().find(|s| s.id == id) {
+                    session.viewport_size = (w, h);
+                }
+                Task::none()
+            }
+            Message::RdpSendCtrlAltDel(id) => {
+                if let Some(session) = self.rdp_sessions.iter().find(|s| s.id == id) {
+                    if let Some(tx) = &session.cmd_tx {
+                        let _ = tx.send(RdpCommand::SendCtrlAltDel);
+                        self.set_status("Ctrl+Alt+Del enviado para a sessão RDP.", false);
+                    }
+                }
+                Task::none()
+            }
+            Message::RdpPushClipboardRequest(id) => {
+                iced::clipboard::read().map(move |opt| Message::RdpPushClipboardData(id, opt))
+            }
+            Message::RdpPushClipboardData(id, opt) => {
+                if let Some(text) = opt {
+                    if let Some(session) = self.rdp_sessions.iter().find(|s| s.id == id) {
+                        if session.connection.rdp.clipboard {
+                            if let Some(tx) = &session.cmd_tx {
+                                let _ = tx.send(RdpCommand::ClipboardTextFromLocal(text));
+                                self.set_status(
+                                    "Área de transferência local sincronizada para a sessão RDP.",
+                                    false,
+                                );
+                            }
+                        }
+                    }
+                }
+                Task::none()
+            }
+            Message::RdpFitResolution(id) => {
+                if let Some(session) = self.rdp_sessions.iter().find(|s| s.id == id) {
+                    let (vw, vh) = if session.viewport_size.0 >= 640 && session.viewport_size.1 >= 480 {
+                        session.viewport_size
+                    } else {
+                        (1280, 720)
+                    };
+                    if let Some(tx) = &session.cmd_tx {
+                        let _ = tx.send(RdpCommand::Resize {
+                            width: vw,
+                            height: vh,
+                        });
+                        self.set_status(format!("Solicitado ajuste de tela RDP para {vw}×{vh}."), false);
+                    }
+                }
+                Task::none()
+            }
+            Message::RdpReconnect(id) => {
+                let Some(session) = self.rdp_sessions.iter_mut().find(|s| s.id == id) else {
+                    return Task::none();
+                };
+                if let Some(tx) = session.cmd_tx.take() {
+                    let _ = tx.send(RdpCommand::Disconnect);
+                }
+                if let Some(h) = session.task_handle.take() {
+                    h.abort();
+                }
+                let (init_w, init_h) = if session.viewport_size.0 >= 640 && session.viewport_size.1 >= 480 {
+                    rdp_client::clamp_even_resolution(session.viewport_size.0, session.viewport_size.1)
+                } else {
+                    (session.desktop_width, session.desktop_height)
+                };
+                session.status = RdpStatus::Connecting(format!("Reconectando em {}...", session.address));
+                session.frame_gen = session.frame_gen.wrapping_add(1);
+                session.frame_allocation = None;
+                session.frame_allocating = false;
+                session.pending_frame = None;
+                session.pressed_unicode.clear();
+                let stream = rdp_client::spawn_rdp_stream(session.connection.clone(), init_w, init_h);
+                let (stream_task, handle) =
+                    Task::run(stream, move |evt| Message::RdpStreamEvent(id, evt)).abortable();
+                session.task_handle = Some(handle);
+                self.set_status("Reconectando sessão RDP...", false);
+                stream_task
+            }
+            Message::RdpOpenExternal(id) => {
+                if let Some(conn) = self
+                    .rdp_sessions
+                    .iter()
+                    .find(|s| s.id == id)
+                    .map(|s| s.connection.clone())
+                {
+                    return self.launch_rdp_external(conn);
+                }
+                Task::none()
+            }
+            Message::LaunchExternalRdpById(id) => {
+                if let Some((_, conn)) = self.find_connection(id) {
+                    let cloned = conn.clone();
+                    return self.launch_rdp_external(cloned);
                 }
                 Task::none()
             }
@@ -2993,6 +3522,89 @@ impl App {
 
             // Global Keyboard
             Message::KeyboardEvent(evt) => {
+                if let iced::keyboard::Event::KeyPressed {
+                    key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Tab),
+                    modifiers,
+                    ..
+                } = &evt
+                {
+                    if !modifiers.control() && !modifiers.alt() && !modifiers.logo() {
+                        let any_modal = self.rdp_prompt.is_some()
+                            || self.connection_form.is_some()
+                            || self.folder_form.is_some()
+                            || self.quick_move_host.is_some()
+                            || self.quick_rename_host.is_some()
+                            || self.confirm_delete.is_some()
+                            || self.creating_folder;
+                        let remote_session_focused = self.screen == Screen::Workspace
+                            && !any_modal
+                            && ((matches!(self.active_tab, TabKind::Ssh(_))
+                                && self.terminal_focused)
+                                || (matches!(self.active_tab, TabKind::Rdp(_))
+                                    && self.rdp_focused));
+
+                        if !remote_session_focused {
+                            if self.rdp_prompt.is_some() {
+                                let shift = modifiers.shift();
+                                let user_id = iced::widget::Id::new(rdp_prompt::RDP_PROMPT_USER_ID);
+                                let dom_id =
+                                    iced::widget::Id::new(rdp_prompt::RDP_PROMPT_DOMAIN_ID);
+                                let pass_id =
+                                    iced::widget::Id::new(rdp_prompt::RDP_PROMPT_PASS_ID);
+                                if shift {
+                                    return iced::widget::operation::is_focused(pass_id.clone())
+                                        .then(move |on_pass| {
+                                            if on_pass {
+                                                iced::widget::operation::focus(dom_id.clone())
+                                            } else {
+                                                let u = user_id.clone();
+                                                let p = pass_id.clone();
+                                                iced::widget::operation::is_focused(dom_id.clone())
+                                                    .then(move |on_dom| {
+                                                        if on_dom {
+                                                            iced::widget::operation::focus(
+                                                                u.clone(),
+                                                            )
+                                                        } else {
+                                                            iced::widget::operation::focus(
+                                                                p.clone(),
+                                                            )
+                                                        }
+                                                    })
+                                            }
+                                        });
+                                } else {
+                                    return iced::widget::operation::is_focused(user_id.clone())
+                                        .then(move |on_user| {
+                                            if on_user {
+                                                iced::widget::operation::focus(dom_id.clone())
+                                            } else {
+                                                let u = user_id.clone();
+                                                let p = pass_id.clone();
+                                                iced::widget::operation::is_focused(dom_id.clone())
+                                                    .then(move |on_dom| {
+                                                        if on_dom {
+                                                            iced::widget::operation::focus(
+                                                                p.clone(),
+                                                            )
+                                                        } else {
+                                                            iced::widget::operation::focus(
+                                                                u.clone(),
+                                                            )
+                                                        }
+                                                    })
+                                            }
+                                        });
+                                }
+                            }
+                            return if modifiers.shift() {
+                                iced::widget::operation::focus_previous()
+                            } else {
+                                iced::widget::operation::focus_next()
+                            };
+                        }
+                    }
+                }
                 if self.screen != Screen::Workspace {
                     return Task::none();
                 }
@@ -3001,6 +3613,10 @@ impl App {
                     ..
                 } = &evt
                 {
+                    if self.rdp_prompt.is_some() {
+                        self.rdp_prompt = None;
+                        return Task::none();
+                    }
                     if self.connection_form.is_some() {
                         self.connection_form = None;
                         return Task::none();
@@ -3027,7 +3643,8 @@ impl App {
                         return Task::none();
                     }
                 }
-                if self.connection_form.is_some()
+                if self.rdp_prompt.is_some()
+                    || self.connection_form.is_some()
                     || self.folder_form.is_some()
                     || self.quick_move_host.is_some()
                     || self.quick_rename_host.is_some()
@@ -3035,6 +3652,103 @@ impl App {
                     || self.creating_folder
                 {
                     return Task::none();
+                }
+                if let TabKind::Rdp(id) = self.active_tab {
+                    if self.rdp_focused {
+                        let mut extra_tasks: Vec<Task<Message>> = Vec::new();
+                        if let Some(session) = self.rdp_sessions.iter_mut().find(|s| s.id == id) {
+                            match &evt {
+                                iced::keyboard::Event::KeyPressed {
+                                    key,
+                                    physical_key,
+                                    modifiers,
+                                    ..
+                                } => {
+                                    if let iced::keyboard::key::Physical::Code(code) = physical_key {
+                                        if modifiers.control()
+                                            && !modifiers.alt()
+                                            && !modifiers.logo()
+                                            && *code == iced::keyboard::key::Code::KeyV
+                                            && session.connection.rdp.clipboard
+                                        {
+                                            extra_tasks.push(iced::clipboard::read().map(move |opt| {
+                                                Message::RdpPushClipboardData(id, opt)
+                                            }));
+                                        }
+                                    }
+
+                                    let mut sent_unicode = false;
+                                    if !modifiers.control() && !modifiers.alt() && !modifiers.logo() {
+                                        if let iced::keyboard::Key::Character(s) = key.as_ref() {
+                                            let mut chars = s.chars();
+                                            if let (Some(ch), None) = (chars.next(), chars.next()) {
+                                                if !ch.is_control() {
+                                                    if let Some(tx) = &session.cmd_tx {
+                                                        let _ = tx.send(RdpCommand::UnicodeKey {
+                                                            ch,
+                                                            pressed: true,
+                                                        });
+                                                    }
+                                                    if let iced::keyboard::key::Physical::Code(code) =
+                                                        physical_key
+                                                    {
+                                                        session.pressed_unicode.insert(*code, ch);
+                                                    }
+                                                    sent_unicode = true;
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    if !sent_unicode {
+                                        if let iced::keyboard::key::Physical::Code(code) =
+                                            physical_key
+                                        {
+                                            if let Some((scancode, extended)) =
+                                                rdp_view::map_physical_code_to_scancode(*code)
+                                            {
+                                                if let Some(tx) = &session.cmd_tx {
+                                                    let _ = tx.send(RdpCommand::Key {
+                                                        scancode,
+                                                        extended,
+                                                        pressed: true,
+                                                    });
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                iced::keyboard::Event::KeyReleased {
+                                    physical_key: iced::keyboard::key::Physical::Code(code),
+                                    ..
+                                } => {
+                                    if let Some(ch) = session.pressed_unicode.remove(code) {
+                                        if let Some(tx) = &session.cmd_tx {
+                                            let _ = tx.send(RdpCommand::UnicodeKey {
+                                                ch,
+                                                pressed: false,
+                                            });
+                                        }
+                                    } else if let Some((scancode, extended)) =
+                                        rdp_view::map_physical_code_to_scancode(*code)
+                                    {
+                                        if let Some(tx) = &session.cmd_tx {
+                                            let _ = tx.send(RdpCommand::Key {
+                                                scancode,
+                                                extended,
+                                                pressed: false,
+                                            });
+                                        }
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                        if !extra_tasks.is_empty() {
+                            return Task::batch(extra_tasks);
+                        }
+                        return Task::none();
+                    }
                 }
                 if let TabKind::Ssh(id) = self.active_tab {
                     if self.terminal_focused {
@@ -3114,6 +3828,13 @@ impl App {
                             }
                         }
                         TabKind::Settings => settings_view::view_settings(self),
+                        TabKind::Rdp(id) => {
+                            if let Some(s) = self.rdp_sessions.iter().find(|s| s.id == id) {
+                                rdp_view::view_rdp_tab(s, self.rdp_focused, dark)
+                            } else {
+                                dashboard::view_dashboard(self)
+                            }
+                        }
                         TabKind::Ssh(id) => {
                             if let Some(s) = self.ssh_sessions.iter().find(|s| s.id == id) {
                                 ssh_view::view_ssh_tab(s, dark)
@@ -3191,11 +3912,20 @@ impl App {
             .max_height(64)
             .style(status_bar_style(dark, self.status_is_error));
 
-        container(column![main_area, status_bar].height(Length::Fill))
+        let base: Element<'_, Message> = container(column![main_area, status_bar].height(Length::Fill))
             .width(Length::Fill)
             .height(Length::Fill)
             .style(main_bg(dark))
-            .into()
+            .into();
+
+        if let Some(prompt) = &self.rdp_prompt {
+            stack![base, rdp_prompt::view_rdp_prompt(prompt, dark)]
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .into()
+        } else {
+            base
+        }
     }
 
     fn view_lock_screen(&self) -> Element<'_, Message> {

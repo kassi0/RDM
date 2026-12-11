@@ -82,6 +82,7 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
                 .on_press(Message::SetProtocolFilter(Some(proto))),
         );
     }
+    let filter_row = filter_row.width(Length::Fill);
 
     let folder_controls: Element<'_, Message> = if app.creating_folder {
         let label = if let Some(pid) = app.new_folder_parent_id {
@@ -94,7 +95,11 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
             format!("Nova pasta em {}", app.new_folder_scope.label())
         };
         column![
-            text(label).size(11).color(p.text_muted),
+            text(label)
+                .size(11)
+                .color(p.text_muted)
+                .width(Length::Fill)
+                .wrapping(text::Wrapping::WordOrGlyph),
             row![
                 text_input("Nome da pasta", &app.new_folder_name)
                     .on_input(Message::NewFolderNameChanged)
@@ -112,9 +117,11 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
                     .on_press(Message::CancelNewFolder),
             ]
             .spacing(4)
+            .width(Length::Fill)
             .align_y(Alignment::Center),
         ]
         .spacing(4)
+        .width(Length::Fill)
         .into()
     } else {
         row![
@@ -136,6 +143,7 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
                 .on_press(Message::StartNewFolder(app.default_scope())),
         ]
         .spacing(4)
+        .width(Length::Fill)
         .align_y(Alignment::Center)
         .into()
     };
@@ -268,7 +276,15 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
             None
         };
 
-    let mut tree = column![].spacing(4);
+    let mut tree = column![]
+        .spacing(4)
+        .width(Length::Fill)
+        .padding(iced::Padding {
+            top: 0.0,
+            right: 12.0,
+            bottom: 6.0,
+            left: 0.0,
+        });
 
     if !app.search_query.trim().is_empty() || app.protocol_filter.is_some() {
         let mut any_match = false;
@@ -340,8 +356,9 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
                         text(arrow).size(12).color(p.accent),
                         text(format!("☁ Google Drive ({})", tokens.email))
                             .size(12)
-                            .color(p.accent),
-                        Space::new().width(Length::Fill),
+                            .color(p.accent)
+                            .width(Length::Fill)
+                            .wrapping(text::Wrapping::WordOrGlyph),
                         text(format!("{drive_count}")).size(11).color(p.text_muted),
                     ]
                     .spacing(6)
@@ -354,6 +371,7 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
                 .on_press(Message::ToggleDriveSection),
             ]
             .spacing(2)
+            .width(Length::Fill)
             .align_y(Alignment::Center);
 
             if app.drive_vault.is_some() {
@@ -440,8 +458,9 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
                     text(local_arrow).size(12).color(p.text_muted),
                     text("💻 Local (Este computador)")
                         .size(12)
-                        .color(p.text_primary),
-                    Space::new().width(Length::Fill),
+                        .color(p.text_primary)
+                        .width(Length::Fill)
+                        .wrapping(text::Wrapping::WordOrGlyph),
                     text(format!("{local_count}")).size(11).color(p.text_muted),
                 ]
                 .spacing(6)
@@ -458,6 +477,7 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
                 .on_press(Message::StartNewFolder(StorageScope::Local)),
         ]
         .spacing(2)
+        .width(Length::Fill)
         .align_y(Alignment::Center);
         tree = tree.push(local_header);
 
@@ -496,10 +516,17 @@ pub fn view_sidebar(app: &App) -> Element<'_, Message> {
         content = content.push(card);
     }
 
-    content = content.push(scrollable(tree).height(Length::Fill));
+    content = content.push(
+        scrollable(tree)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .direction(scrollable::Direction::Vertical(
+                scrollable::Scrollbar::new().width(6).scroller_width(6),
+            )),
+    );
 
     container(content)
-        .width(355)
+        .width(370)
         .height(Length::Fill)
         .style(sidebar_bg(dark))
         .into()
@@ -523,14 +550,17 @@ fn append_indexed_level<'a>(
         let folder_conns = indexed.conns_by_folder.get(&Some(folder.id));
         let count = folder_conns.map_or(0, |v| v.len());
 
-        let indent = (depth as f32) * 10.0;
+        let indent = (depth.min(4) as f32) * 8.0;
         let mut folder_header = row![
             Space::new().width(indent),
             button(
                 row![
                     text(arrow).size(12).color(p.text_muted),
-                    text(&folder.name).size(13).color(p.text_primary),
-                    Space::new().width(Length::Fill),
+                    text(&folder.name)
+                        .size(13)
+                        .color(p.text_primary)
+                        .width(Length::Fill)
+                        .wrapping(text::Wrapping::WordOrGlyph),
                     text(format!("{count}")).size(11).color(p.text_muted),
                 ]
                 .spacing(6)
@@ -541,31 +571,43 @@ fn append_indexed_level<'a>(
             .padding([5, 6])
             .style(ghost_button(dark, false))
             .on_press(Message::ToggleFolder(folder.id)),
-            button(text("✎").size(11))
-                .padding([4, 6])
-                .style(ghost_button(dark, false))
-                .on_press(Message::OpenFolderForm(folder.id)),
         ]
         .spacing(2)
+        .width(Length::Fill)
         .align_y(Alignment::Center);
 
-        if app.organize_mode {
-            folder_header = folder_header
-                .push(
-                    button(text("+").size(12))
-                        .padding([3, 6])
-                        .style(ghost_button(dark, false))
-                        .on_press(Message::StartNewSubfolder(folder.id)),
-                )
-                .push(
-                    button(text("🗑").size(11))
-                        .padding([4, 6])
-                        .style(ghost_button(dark, false))
-                        .on_press(Message::AskDeleteFolder(folder.id)),
-                );
+        if !app.organize_mode {
+            folder_header = folder_header.push(
+                button(text("✎").size(11))
+                    .padding([4, 6])
+                    .style(ghost_button(dark, false))
+                    .on_press(Message::OpenFolderForm(folder.id)),
+            );
         }
 
         tree = tree.push(folder_header);
+
+        if app.organize_mode {
+            let org_row = row![
+                Space::new().width(indent + 12.0),
+                button(text("+ Subpasta").size(10))
+                    .padding([3, 7])
+                    .style(secondary_button(dark))
+                    .on_press(Message::StartNewSubfolder(folder.id)),
+                button(text("Editar").size(10))
+                    .padding([3, 7])
+                    .style(secondary_button(dark))
+                    .on_press(Message::OpenFolderForm(folder.id)),
+                button(text("Excluir").size(10).color(p.danger))
+                    .padding([3, 7])
+                    .style(secondary_button(dark))
+                    .on_press(Message::AskDeleteFolder(folder.id)),
+            ]
+            .spacing(4)
+            .width(Length::Fill)
+            .align_y(Alignment::Center);
+            tree = tree.push(org_row);
+        }
 
         if folder.expanded {
             tree = append_indexed_level(tree, app, indexed, Some(folder.id), depth + 1, dark);
@@ -604,8 +646,16 @@ fn connection_row<'a>(
     let star = if conn.favorite { "★" } else { "☆" };
 
     let info_col = column![
-        text(&conn.name).size(13).color(p.text_primary),
-        text(conn.display_address()).size(11).color(p.text_muted),
+        text(&conn.name)
+            .size(12)
+            .color(p.text_primary)
+            .width(Length::Fill)
+            .wrapping(text::Wrapping::WordOrGlyph),
+        text(conn.display_address())
+            .size(10)
+            .color(p.text_muted)
+            .width(Length::Fill)
+            .wrapping(text::Wrapping::WordOrGlyph),
     ]
     .spacing(1)
     .width(Length::Fill);
@@ -640,33 +690,46 @@ fn connection_row<'a>(
         .style(ghost_button(dark, false))
         .on_press(Message::OpenEditConnectionModal(id));
 
+    let indent = (depth.min(4) as f32) * 8.0;
     let mut r = row![];
-    if depth > 0 {
-        r = r.push(Space::new().width((depth as f32) * 10.0));
+    if indent > 0.0 {
+        r = r.push(Space::new().width(indent));
     }
-    r = r.push(host_btn).push(sftp_btn).push(fav_btn).push(edit_btn);
+    r = r.push(host_btn).push(sftp_btn).push(fav_btn);
 
     if organize_mode {
-        r = r
-            .push(
-                button(text("Aa").size(10))
-                    .padding([4, 5])
-                    .style(ghost_button(dark, false))
-                    .on_press(Message::StartQuickRenameHost(id)),
-            )
-            .push(
-                button(text("⇄").size(12))
-                    .padding([3, 5])
-                    .style(ghost_button(dark, false))
-                    .on_press(Message::StartQuickMoveHost(id)),
-            )
-            .push(
-                button(text("🗑").size(11))
-                    .padding([4, 5])
-                    .style(ghost_button(dark, false))
-                    .on_press(Message::AskDeleteConnection(id)),
-            );
-    }
+        let org_row = row![
+            Space::new().width(indent + 8.0),
+            button(text("Renomear").size(10))
+                .padding([3, 7])
+                .style(secondary_button(dark))
+                .on_press(Message::StartQuickRenameHost(id)),
+            button(text("Mover").size(10))
+                .padding([3, 7])
+                .style(secondary_button(dark))
+                .on_press(Message::StartQuickMoveHost(id)),
+            button(text("Editar").size(10))
+                .padding([3, 7])
+                .style(secondary_button(dark))
+                .on_press(Message::OpenEditConnectionModal(id)),
+            button(text("Excluir").size(10).color(p.danger))
+                .padding([3, 7])
+                .style(secondary_button(dark))
+                .on_press(Message::AskDeleteConnection(id)),
+        ]
+        .spacing(4)
+        .width(Length::Fill)
+        .align_y(Alignment::Center);
 
-    r.spacing(2).align_y(Alignment::Center).into()
+        column![r.spacing(2).width(Length::Fill).align_y(Alignment::Center), org_row]
+            .spacing(3)
+            .width(Length::Fill)
+            .into()
+    } else {
+        r.push(edit_btn)
+            .spacing(2)
+            .width(Length::Fill)
+            .align_y(Alignment::Center)
+            .into()
+    }
 }

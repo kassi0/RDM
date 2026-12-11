@@ -28,6 +28,20 @@ pub fn view_tab_bar(app: &App) -> Element<'_, Message> {
         );
     }
 
+    for session in &app.rdp_sessions {
+        let is_active = app.active_tab == TabKind::Rdp(session.id);
+        let label = format!("RDP: {}", session.title);
+        let tab_btn = button(text(label).size(13))
+            .padding([6, 10])
+            .style(ghost_button(dark, is_active))
+            .on_press(Message::SelectTab(TabKind::Rdp(session.id)));
+        let close_btn = button(text("×").size(14))
+            .padding([4, 7])
+            .style(ghost_button(dark, false))
+            .on_press(Message::CloseRdpTab(session.id));
+        tabs = tabs.push(row![tab_btn, close_btn].spacing(2).align_y(Alignment::Center));
+    }
+
     for session in &app.ssh_sessions {
         let is_active = app.active_tab == TabKind::Ssh(session.id);
         let label = format!("SSH: {}", session.title);

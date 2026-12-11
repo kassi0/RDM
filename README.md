@@ -49,8 +49,44 @@ No Windows 10/11, o `mstsc.exe` já vem instalado nativamente para RDP. Para VNC
 
 ```powershell
 cargo build --release
-.\target\release\rust-rdm.exe
+.\target\release\remote-access-manager.exe
 ```
+
+---
+
+## Empacotamento e Instaladores
+
+### 1. Pacote `.rpm` para Fedora (com dependências)
+
+Para gerar o `.rpm` em `dist/`:
+
+```bash
+./packaging/linux/build-rpm.sh
+```
+
+Para instalar o `.rpm` gerado no Fedora (instalando automaticamente `freerdp`, `tigervnc` e bibliotecas gráficas necessárias):
+
+```bash
+sudo dnf install ./dist/remote-access-manager-0.1.0-1.*.rpm
+```
+
+### 2. Executável `.exe` e Instalador para Windows (`RemoteAccessManager-0.1.0-Setup.exe`)
+
+**Opção A — Gerar direto pelo Fedora (cross-compile + NSIS):**
+
+```bash
+sudo dnf install -y mingw64-gcc mingw64-nsis
+./packaging/windows/build-windows-from-linux.sh
+```
+
+**Opção B — Gerar nativamente no Windows (PowerShell + NSIS ou Inno Setup):**
+
+```powershell
+winget install NSIS.NSIS
+.\packaging\windows\build-windows.ps1
+```
+
+Os arquivos finais serão gerados em `dist\remote-access-manager.exe` e `dist\RemoteAccessManager-0.1.0-Setup.exe`.
 
 ---
 

@@ -157,7 +157,7 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
             row![
                 column![
                     text("Caminho customizado do cliente RDP (deixe vazio p/ automático)").size(12).color(p.text_muted),
-                    text_input("Ex: /usr/bin/xfreerdp3 ou mstsc.exe", &app.config.custom_rdp_binary)
+                    text_input("Ex: /usr/bin/sdl-freerdp, /usr/bin/xfreerdp ou mstsc.exe", &app.config.custom_rdp_binary)
                         .on_input(Message::SettingsRdpBinChanged)
                         .padding(8)
                         .style(input_style(dark)),

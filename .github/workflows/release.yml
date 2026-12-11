@@ -1,0 +1,46 @@
+name: Release Packages (Fedora RPM & Windows Installer)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-fedora-rpm:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:44
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependências de build Fedora
+        run: |
+          dnf install -y rust cargo rpm-build gcc pkgconf-pkg-config \
+            wayland-devel libxkbcommon-devel fontconfig-devel freetype-devel \
+            libX11-devel libXcursor-devel libXi-devel mesa-libEGL-devel \
+            vulkan-loader-devel desktop-file-utils gtk-update-icon-cache
+      - name: Construir pacote .rpm
+        run: bash packaging/linux/build-rpm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedora-rpm
+          path: dist/*.rpm
+
+  build-windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Instalar NSIS
+        run: choco install nsis -y
+      - name: Compilar .exe e gerar instalador
+        shell: pwsh
+        run: |
+          $env:PATH += ";C:\Program Files (x86)\NSIS"
+          .\packaging\windows\build-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: |
+            dist/remote-access-manager.exe
+            dist/RemoteAccessManager-*-Setup.exe
