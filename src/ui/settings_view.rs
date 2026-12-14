@@ -68,28 +68,52 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
                 text("As conexões salvas em 'Google Drive' são criptografadas localmente (Argon2id + AES-256-GCM) e sincronizadas na pasta privada do app (appDataFolder). O que é salvo em 'Local' permanece separado neste computador.")
                     .size(12)
                     .color(p.text_muted),
-                row![
-                    column![
-                        text("Google OAuth Client ID").size(12).color(p.text_muted),
-                        text_input("xxxx.apps.googleusercontent.com", &app.config.google_client_id)
-                            .on_input(Message::SettingsClientIdChanged)
-                            .padding(8)
-                            .style(input_style(dark)),
+                {
+                    let has_embedded = crate::config::AppConfig::has_embedded_google_oauth();
+                    let id_label = if has_embedded {
+                        "Google OAuth Client ID (opcional — já embutido)"
+                    } else {
+                        "Google OAuth Client ID"
+                    };
+                    let id_placeholder = if has_embedded {
+                        "Usando Client ID embutido no app"
+                    } else {
+                        "xxxx.apps.googleusercontent.com"
+                    };
+                    let secret_label = if has_embedded {
+                        "Google OAuth Client Secret (opcional — já embutido)"
+                    } else {
+                        "Google OAuth Client Secret (opcional p/ Desktop)"
+                    };
+                    let secret_placeholder = if has_embedded {
+                        "Usando Client Secret embutida no app"
+                    } else {
+                        "GOCSPX-..."
+                    };
+
+                    row![
+                        column![
+                            text(id_label).size(12).color(p.text_muted),
+                            text_input(id_placeholder, &app.config.google_client_id)
+                                .on_input(Message::SettingsClientIdChanged)
+                                .padding(8)
+                                .style(input_style(dark)),
+                        ]
+                        .spacing(4)
+                        .width(Length::FillPortion(2)),
+                        column![
+                            text(secret_label).size(12).color(p.text_muted),
+                            text_input(secret_placeholder, &app.config.google_client_secret)
+                                .on_input(Message::SettingsClientSecretChanged)
+                                .secure(true)
+                                .padding(8)
+                                .style(input_style(dark)),
+                        ]
+                        .spacing(4)
+                        .width(Length::FillPortion(1)),
                     ]
-                    .spacing(4)
-                    .width(Length::FillPortion(2)),
-                    column![
-                        text("Google OAuth Client Secret (opcional p/ Desktop)").size(12).color(p.text_muted),
-                        text_input("GOCSPX-...", &app.config.google_client_secret)
-                            .on_input(Message::SettingsClientSecretChanged)
-                            .secure(true)
-                            .padding(8)
-                            .style(input_style(dark)),
-                    ]
-                    .spacing(4)
-                    .width(Length::FillPortion(1)),
-                ]
-                .spacing(10),
+                    .spacing(10)
+                },
                 row![
                     checkbox(app.config.auto_sync)
                         .label("Sincronizar automaticamente após salvar alterações")

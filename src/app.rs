@@ -4300,11 +4300,15 @@ impl App {
         }
 
         status_row = status_row.push(
-            text(if cfg!(target_os = "windows") {
-                "Windows"
-            } else {
-                "Linux"
-            })
+            text(format!(
+                "v{} • {}",
+                env!("CARGO_PKG_VERSION"),
+                if cfg!(target_os = "windows") {
+                    "Windows"
+                } else {
+                    "Linux"
+                }
+            ))
             .size(11)
             .color(p.text_muted),
         );
@@ -4398,12 +4402,14 @@ impl App {
                     .on_press(Message::GoogleSignIn),
                 );
             }
-            buttons = buttons.push(
-                button(text("Configurar OAuth Client ID").size(12))
-                    .padding([7, 12])
-                    .style(secondary_button(dark))
-                    .on_press(Message::ToggleLockOAuthSetup),
-            );
+            if !AppConfig::has_embedded_google_oauth() || self.lock_show_oauth_setup {
+                buttons = buttons.push(
+                    button(text("Configurar OAuth Client ID").size(12))
+                        .padding([7, 12])
+                        .style(secondary_button(dark))
+                        .on_press(Message::ToggleLockOAuthSetup),
+                );
+            }
 
             let header_col = column![
                 text("Conta Google (Google Drive Sync)")

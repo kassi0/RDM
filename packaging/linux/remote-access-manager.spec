@@ -2,7 +2,7 @@
 %define _build_id_links none
 
 Name:           remote-access-manager
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Gerenciador de conexões remotas (RDP, SSH, SFTP, VNC) em Rust com cofre criptografado e Google Drive
 License:        MIT
@@ -70,5 +70,8 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/README.md
 %{_datadir}/pixmaps/remote-access-manager.png
 
 %changelog
+* Mon Dec 14 2026 Remote Access Manager Maintainers <dev@localhost> - 0.2.0-1
+- Credenciais Google OAuth embutidas por padrão e melhorias nos metadados/empacotamento Windows
+
 * Fri Dec 11 2026 Remote Access Manager Maintainers <dev@localhost> - 0.1.0-1
 - Pacote RPM inicial para Fedora com dependências nativas (RDP/VNC/Wayland/X11/Vulkan)

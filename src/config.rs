@@ -6,6 +6,10 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+pub const DEFAULT_GOOGLE_CLIENT_ID: &str =
+    "615175235736-o10s5lffkkmqhkvugc5l0b108kqril32.apps.googleusercontent.com";
+pub const DEFAULT_GOOGLE_CLIENT_SECRET: &str = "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";
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GoogleTokens {
     pub access_token: String,
@@ -96,15 +100,22 @@ impl AppConfig {
         write_private_atomic(&path, json.as_bytes())
     }
 
+    pub fn has_embedded_google_oauth() -> bool {
+        !DEFAULT_GOOGLE_CLIENT_ID.trim().is_empty()
+    }
+
     pub fn effective_client_id(&self) -> String {
         let trimmed = self.google_client_id.trim();
         if !trimmed.is_empty() {
             return trimmed.to_string();
         }
-        std::env::var("RUSTRDM_GOOGLE_CLIENT_ID")
-            .unwrap_or_default()
-            .trim()
-            .to_string()
+        if let Ok(env_val) = std::env::var("RUSTRDM_GOOGLE_CLIENT_ID") {
+            let env_trimmed = env_val.trim();
+            if !env_trimmed.is_empty() {
+                return env_trimmed.to_string();
+            }
+        }
+        DEFAULT_GOOGLE_CLIENT_ID.trim().to_string()
     }
 
     pub fn effective_client_secret(&self) -> String {
@@ -112,10 +123,17 @@ impl AppConfig {
         if !trimmed.is_empty() {
             return trimmed.to_string();
         }
-        std::env::var("RUSTRDM_GOOGLE_CLIENT_SECRET")
-            .unwrap_or_default()
-            .trim()
-            .to_string()
+        if let Ok(env_val) = std::env::var("RUSTRDM_GOOGLE_CLIENT_SECRET") {
+            let env_trimmed = env_val.trim();
+            if !env_trimmed.is_empty() {
+                return env_trimmed.to_string();
+            }
+        }
+        if self.effective_client_id() == DEFAULT_GOOGLE_CLIENT_ID.trim() {
+            DEFAULT_GOOGLE_CLIENT_SECRET.trim().to_string()
+        } else {
+            String::new()
+        }
     }
 
     pub fn to_synced_preferences(&self, updated_at: DateTime<Utc>) -> SyncedPreferences {
@@ -207,5 +225,54 @@ mod tests {
         let content = fs::read_to_string(&target).unwrap();
         assert!(content.starts_with("thread-"));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn embedded_oauth_defaults_and_custom_override_behavior() {
+        assert!(AppConfig::has_embedded_google_oauth());
+
+        if std::env::var("RUSTRDM_GOOGLE_CLIENT_ID")
+            .unwrap_or_default()
+            .trim()
+            .is_empty()
+            && std::env::var("RUSTRDM_GOOGLE_CLIENT_SECRET")
+                .unwrap_or_default()
+                .trim()
+                .is_empty()
+        {
+            let default_cfg = AppConfig::default();
+            assert_eq!(default_cfg.effective_client_id(), DEFAULT_GOOGLE_CLIENT_ID);
+            assert_eq!(
+                default_cfg.effective_client_secret(),
+                DEFAULT_GOOGLE_CLIENT_SECRET
+            );
+        }
+
+        let custom_id_only = AppConfig {
+            google_client_id: "  custom-client.apps.googleusercontent.com  ".to_string(),
+            ..Default::default()
+        };
+        assert_eq!(
+            custom_id_only.effective_client_id(),
+            "custom-client.apps.googleusercontent.com"
+        );
+        if std::env::var("RUSTRDM_GOOGLE_CLIENT_SECRET")
+            .unwrap_or_default()
+            .trim()
+            .is_empty()
+        {
+            assert_eq!(custom_id_only.effective_client_secret(), "");
+        }
+
+        let custom_both = AppConfig {
+            google_client_id: "custom-client.apps.googleusercontent.com".to_string(),
+            google_client_secret: "  GOCSPX-custom  ".to_string(),
+            ..Default::default()
+        };
+        assert_eq!(
+            custom_both.effective_client_id(),
+            "custom-client.apps.googleusercontent.com"
+        );
+        assert_eq!(custom_both.effective_client_secret(), "GOCSPX-custom");
     }
 }

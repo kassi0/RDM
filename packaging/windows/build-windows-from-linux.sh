@@ -22,20 +22,40 @@ fi
 
 echo "==> Compilando executável Windows (x86_64-pc-windows-gnu)..."
 export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc
+export CC_x86_64_pc_windows_gnu=x86_64-w64-mingw32-gcc
+export AR_x86_64_pc_windows_gnu=x86_64-w64-mingw32-ar
 cargo build --release --target x86_64-pc-windows-gnu
 
 mkdir -p "$ROOT_DIR/dist"
 EXE_PATH="$ROOT_DIR/dist/remote-access-manager.exe"
 cp -f "$ROOT_DIR/target/x86_64-pc-windows-gnu/release/remote-access-manager.exe" "$EXE_PATH"
 
+NSIS_ENV=()
+NSIS_EXTRA_ARGS=()
+if [[ ! -f /usr/share/nsis/Stubs/zlib-x86-unicode && -f /usr/share/nsis/Stubs/zlib-amd64-unicode ]]; then
+  NSIS_TMP="$ROOT_DIR/target/nsis-amd64"
+  rm -rf "$NSIS_TMP"
+  mkdir -p "$NSIS_TMP/Stubs"
+  for d in Bin Contrib Include Plugins; do
+    [[ -e "/usr/share/nsis/$d" ]] && ln -s "/usr/share/nsis/$d" "$NSIS_TMP/$d"
+  done
+  for s in /usr/share/nsis/Stubs/*; do
+    ln -s "$s" "$NSIS_TMP/Stubs/$(basename "$s")"
+  done
+  ln -s /usr/share/nsis/Stubs/zlib-amd64-unicode "$NSIS_TMP/Stubs/zlib-x86-unicode"
+  NSIS_ENV=(env "NSISDIR=$NSIS_TMP")
+  NSIS_EXTRA_ARGS=(-X"Target amd64-unicode")
+fi
+
 echo "==> Gerando instalador Windows (.exe) via NSIS..."
-makensis \
+"${NSIS_ENV[@]}" makensis \
+  "${NSIS_EXTRA_ARGS[@]}" \
   -DSOURCE_EXE="$EXE_PATH" \
   -DSOURCE_ICON="$ROOT_DIR/packaging/assets/remote-access-manager.ico" \
   -DSOURCE_README="$ROOT_DIR/README.md" \
-  -DOUT_FILE="$ROOT_DIR/dist/RemoteAccessManager-0.1.0-Setup.exe" \
+  -DOUT_FILE="$ROOT_DIR/dist/RemoteAccessManager-0.2.0-Setup.exe" \
   "$ROOT_DIR/packaging/windows/installer.nsi"
 
 echo ""
 echo "==> Arquivos Windows gerados em $ROOT_DIR/dist:"
-ls -lh "$EXE_PATH" "$ROOT_DIR/dist/RemoteAccessManager-0.1.0-Setup.exe"
+ls -lh "$EXE_PATH" "$ROOT_DIR/dist/RemoteAccessManager-0.2.0-Setup.exe"
