@@ -1,4 +1,6 @@
-use crate::model::{CloseBehavior, SyncedPreferences};
+use crate::model::{
+    default_bg_opacity, AccentPalette, CloseBehavior, SyncedPreferences, ThemePreset,
+};
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
 use directories::ProjectDirs;
@@ -6,9 +8,14 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const DEFAULT_GOOGLE_CLIENT_ID: &str =
-    "615175235736-o10s5lffkkmqhkvugc5l0b108kqril32.apps.googleusercontent.com";
-pub const DEFAULT_GOOGLE_CLIENT_SECRET: &str = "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";
+pub const DEFAULT_GOOGLE_CLIENT_ID: &str = match option_env!("BUILD_GOOGLE_CLIENT_ID") {
+    Some(v) => v,
+    None => "",
+};
+pub const DEFAULT_GOOGLE_CLIENT_SECRET: &str = match option_env!("BUILD_GOOGLE_CLIENT_SECRET") {
+    Some(v) => v,
+    None => "",
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GoogleTokens {
@@ -27,6 +34,11 @@ pub struct AppConfig {
     pub google_tokens: Option<GoogleTokens>,
     pub auto_sync: bool,
     pub dark_mode: bool,
+    pub theme_preset: Option<ThemePreset>,
+    pub accent_palette: AccentPalette,
+    pub background_image_path: String,
+    #[serde(default = "default_bg_opacity")]
+    pub background_opacity: u8,
     pub systray_enabled: bool,
     pub close_behavior: CloseBehavior,
     pub prefs_updated_at: Option<DateTime<Utc>>,
@@ -43,6 +55,10 @@ impl Default for AppConfig {
             google_tokens: None,
             auto_sync: true,
             dark_mode: true,
+            theme_preset: None,
+            accent_palette: AccentPalette::ThemeDefault,
+            background_image_path: String::new(),
+            background_opacity: default_bg_opacity(),
             systray_enabled: true,
             close_behavior: CloseBehavior::AskEveryTime,
             prefs_updated_at: None,
@@ -136,11 +152,27 @@ impl AppConfig {
         }
     }
 
+    pub fn resolved_theme_preset(&self) -> ThemePreset {
+        self.theme_preset.unwrap_or(if self.dark_mode {
+            ThemePreset::Midnight
+        } else {
+            ThemePreset::CleanLight
+        })
+    }
+
+    pub fn clamped_background_opacity(&self) -> u8 {
+        self.background_opacity.clamp(20, 95)
+    }
+
     pub fn to_synced_preferences(&self, updated_at: DateTime<Utc>) -> SyncedPreferences {
+        let preset = self.resolved_theme_preset();
         SyncedPreferences {
             systray_enabled: self.systray_enabled,
             close_behavior: self.close_behavior,
-            dark_mode: self.dark_mode,
+            dark_mode: preset.is_dark(),
+            theme_preset: Some(preset),
+            accent_palette: self.accent_palette,
+            background_opacity: self.clamped_background_opacity(),
             auto_sync: self.auto_sync,
             updated_at,
         }
@@ -149,7 +181,15 @@ impl AppConfig {
     pub fn apply_synced_preferences(&mut self, prefs: &SyncedPreferences) {
         self.systray_enabled = prefs.systray_enabled;
         self.close_behavior = prefs.close_behavior;
-        self.dark_mode = prefs.dark_mode;
+        let resolved_preset = prefs.theme_preset.unwrap_or(if prefs.dark_mode {
+            ThemePreset::Midnight
+        } else {
+            ThemePreset::CleanLight
+        });
+        self.theme_preset = Some(resolved_preset);
+        self.dark_mode = resolved_preset.is_dark();
+        self.accent_palette = prefs.accent_palette;
+        self.background_opacity = prefs.background_opacity.clamp(20, 95);
         self.auto_sync = prefs.auto_sync;
         self.prefs_updated_at = Some(prefs.updated_at);
     }
@@ -229,7 +269,10 @@ mod tests {
 
     #[test]
     fn embedded_oauth_defaults_and_custom_override_behavior() {
-        assert!(AppConfig::has_embedded_google_oauth());
+        assert_eq!(
+            AppConfig::has_embedded_google_oauth(),
+            !DEFAULT_GOOGLE_CLIENT_ID.trim().is_empty()
+        );
 
         if std::env::var("RUSTRDM_GOOGLE_CLIENT_ID")
             .unwrap_or_default()
@@ -241,10 +284,13 @@ mod tests {
                 .is_empty()
         {
             let default_cfg = AppConfig::default();
-            assert_eq!(default_cfg.effective_client_id(), DEFAULT_GOOGLE_CLIENT_ID);
+            assert_eq!(
+                default_cfg.effective_client_id(),
+                DEFAULT_GOOGLE_CLIENT_ID.trim()
+            );
             assert_eq!(
                 default_cfg.effective_client_secret(),
-                DEFAULT_GOOGLE_CLIENT_SECRET
+                DEFAULT_GOOGLE_CLIENT_SECRET.trim()
             );
         }
 

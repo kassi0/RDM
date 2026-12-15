@@ -4,6 +4,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
+VERSION="$(grep -E '^version\s*=' Cargo.toml | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')"
+if [[ -z "$VERSION" ]]; then
+  echo "Erro: não foi possível extrair a versão do Cargo.toml." >&2
+  exit 1
+fi
+
 missing=()
 command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1 || missing+=("mingw64-gcc")
 command -v makensis >/dev/null 2>&1 || missing+=("mingw64-nsis")
@@ -53,9 +59,9 @@ echo "==> Gerando instalador Windows (.exe) via NSIS..."
   -DSOURCE_EXE="$EXE_PATH" \
   -DSOURCE_ICON="$ROOT_DIR/packaging/assets/remote-access-manager.ico" \
   -DSOURCE_README="$ROOT_DIR/README.md" \
-  -DOUT_FILE="$ROOT_DIR/dist/RemoteAccessManager-0.2.2-Setup.exe" \
+  -DOUT_FILE="$ROOT_DIR/dist/RemoteAccessManager-${VERSION}-Setup.exe" \
   "$ROOT_DIR/packaging/windows/installer.nsi"
 
 echo ""
 echo "==> Arquivos Windows gerados em $ROOT_DIR/dist:"
-ls -lh "$EXE_PATH" "$ROOT_DIR/dist/RemoteAccessManager-0.2.2-Setup.exe"
+ls -lh "$EXE_PATH" "$ROOT_DIR/dist/RemoteAccessManager-${VERSION}-Setup.exe"

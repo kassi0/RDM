@@ -3,7 +3,7 @@
 
 !define APP_NAME "Remote Access Manager"
 !define APP_EXE "remote-access-manager.exe"
-!define APP_VERSION "0.2.2"
+!define APP_VERSION "0.2.5"
 !define APP_PUBLISHER "Remote Access Manager"
 !define UNINSTALL_REG_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\RemoteAccessManager"
 

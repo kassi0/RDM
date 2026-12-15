@@ -2,7 +2,7 @@
 %define _build_id_links none
 
 Name:           remote-access-manager
-Version:        0.2.2
+Version:        0.2.5
 Release:        1%{?dist}
 Summary:        Gerenciador de conexões remotas (RDP, SSH, SFTP, VNC) em Rust com cofre criptografado e Google Drive
 License:        MIT
@@ -70,6 +70,13 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/README.md
 %{_datadir}/pixmaps/remote-access-manager.png
 
 %changelog
+* Tue Dec 15 2026 Remote Access Manager Maintainers <dev@localhost> - 0.2.5-1
+- Trava de instância única ciente do Systray com aviso ao tentar abrir duplicata e Google OAuth injetado no build (sem hardcode)
+- Adicionado arquivo RELEASES.md com histórico completo para GitHub Releases
+
+* Tue Dec 15 2026 Remote Access Manager Maintainers <dev@localhost> - 0.2.4-1
+- Sistema de temas (10 paletas escuras e claras), paleta de cores de destaque e imagem de plano de fundo com controle de contraste
+
 * Tue Dec 15 2026 Remote Access Manager Maintainers <dev@localhost> - 0.2.2-1
 - Abas destacáveis (RDP, SSH e SFTP) em janelas independentes para múltiplas telas
 

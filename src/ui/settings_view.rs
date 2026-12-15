@@ -1,12 +1,15 @@
 use crate::app::{App, Message, StorageScope};
 use crate::icon::app_logo;
-use crate::model::CloseBehavior;
+use crate::model::{AccentPalette, CloseBehavior, ThemePreset};
 use crate::protocols::{rdp::detect_rdp_binary, vnc::detect_vnc_binary};
 use crate::theme::{
-    badge_style, card_style, danger_button, input_style, palette, primary_button, secondary_button,
+    accent_swatch_button, accent_swatch_color, badge_style, card_style, danger_button, input_style,
+    palette, preset_palette, primary_button, secondary_button, swatch_dot_style,
+    theme_preset_card_button,
 };
 use iced::widget::{
-    button, checkbox, column, container, pick_list, row, scrollable, text, text_input, Space,
+    button, checkbox, column, container, pick_list, row, scrollable, slider, text, text_input,
+    Space,
 };
 use iced::{Alignment, Element, Length};
 
@@ -177,9 +180,137 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
         .map(|(n, path)| format!("Detectado: {n} ({})", path.display()))
         .unwrap_or_else(|| "Nenhum cliente VNC detectado automaticamente.".to_string());
 
+    let active_preset = app.config.resolved_theme_preset();
+    let active_accent = app.config.accent_palette;
+    let active_opacity = app.config.clamped_background_opacity();
+    let base_preset_palette = preset_palette(active_preset);
+
+    let mut theme_rows = column![].spacing(8);
+    for chunk in ThemePreset::ALL.chunks(5) {
+        let mut r = row![].spacing(8);
+        for &preset in chunk {
+            let pp = preset_palette(preset);
+            let selected = preset == active_preset;
+            let btn_content = column![
+                row![
+                    container(Space::new().width(14).height(10)).style(swatch_dot_style(pp.bg_main)),
+                    container(Space::new().width(14).height(10))
+                        .style(swatch_dot_style(pp.bg_surface)),
+                    container(Space::new().width(14).height(10)).style(swatch_dot_style(pp.accent)),
+                ]
+                .spacing(4),
+                text(preset.label()).size(11).color(pp.text_primary),
+            ]
+            .spacing(5);
+
+            r = r.push(
+                button(btn_content)
+                    .padding([8, 10])
+                    .width(Length::Fill)
+                    .style(theme_preset_card_button(preset, selected))
+                    .on_press(Message::SettingsThemePresetChanged(preset)),
+            );
+        }
+        theme_rows = theme_rows.push(r);
+    }
+
+    let mut accent_row = iced::widget::Row::new().spacing(6);
+    for accent in AccentPalette::ALL {
+        let (swatch_color, _) = accent_swatch_color(accent, &base_preset_palette);
+        let selected = accent == active_accent;
+        accent_row = accent_row.push(
+            button(
+                row![
+                    container(Space::new().width(12).height(12))
+                        .style(swatch_dot_style(swatch_color)),
+                    text(accent.label()).size(11).color(p.text_primary),
+                ]
+                .spacing(6)
+                .align_y(Alignment::Center),
+            )
+            .padding([6, 10])
+            .style(accent_swatch_button(swatch_color, selected, p.border))
+            .on_press(Message::SettingsAccentPaletteChanged(accent)),
+        );
+    }
+    let accent_row = accent_row.wrap();
+
+    let bg_file_label = if app.config.background_image_path.trim().is_empty() {
+        "Nenhuma imagem selecionada — usando cor sólida do tema.".to_string()
+    } else {
+        std::path::Path::new(&app.config.background_image_path)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(|name| format!("Imagem ativa: {name} ({})", app.config.background_image_path))
+            .unwrap_or_else(|| app.config.background_image_path.clone())
+    };
+
+    let mut bg_buttons = row![
+        button(text("Escolher Imagem de Fundo...").size(12))
+            .padding([8, 14])
+            .style(primary_button(dark))
+            .on_press(Message::SettingsPickBackgroundImage),
+    ]
+    .spacing(8)
+    .align_y(Alignment::Center);
+
+    if !app.config.background_image_path.trim().is_empty() {
+        bg_buttons = bg_buttons.push(
+            button(text("Remover Fundo").size(12))
+                .padding([8, 14])
+                .style(danger_button(dark))
+                .on_press(Message::SettingsClearBackgroundImage),
+        );
+    }
+
+    let appearance_card = container(
+        column![
+            row![
+                text("Temas, Paleta de Cores & Plano de Fundo")
+                    .size(16)
+                    .color(p.text_primary),
+                Space::new().width(Length::Fill),
+                container(text("☁ Tema sincronizado no Drive").size(11))
+                    .padding([3, 8])
+                    .style(badge_style(p.accent)),
+            ]
+            .align_y(Alignment::Center),
+            text("Escolha um tema base (escuro ou claro) e personalize a cor de destaque. As preferências de cores sincronizam no Google Drive; a imagem de fundo é configurada localmente por dispositivo.")
+                .size(12)
+                .color(p.text_muted),
+            text("Tema Base").size(13).color(p.text_primary),
+            theme_rows,
+            text("Paleta de Cor de Destaque").size(13).color(p.text_primary),
+            accent_row,
+            text("Imagem de Plano de Fundo (Local)").size(13).color(p.text_primary),
+            text(bg_file_label).size(12).color(p.text_muted),
+            row![
+                bg_buttons,
+                Space::new().width(Length::Fill),
+                column![
+                    text(format!("Escurecimento / Contraste do Fundo: {active_opacity}%"))
+                        .size(12)
+                        .color(p.text_primary),
+                    slider(20..=95, active_opacity, Message::SettingsBackgroundOpacityChanged)
+                        .width(260),
+                    text("Valores menores mostram mais a imagem; maiores facilitam a leitura.")
+                        .size(11)
+                        .color(p.text_muted),
+                ]
+                .spacing(4),
+            ]
+            .spacing(12)
+            .align_y(Alignment::Center),
+        ]
+        .spacing(10),
+    )
+    .padding(16)
+    .width(Length::Fill)
+    .style(card_style(dark));
+
     let clients_card = container(
         column![
-            text("Clientes Nativos (RDP e VNC) & Aparência").size(16).color(p.text_primary),
+            text("Clientes Nativos (RDP e VNC)").size(16).color(p.text_primary),
             row![
                 column![
                     text("Caminho customizado do cliente RDP (deixe vazio p/ automático)").size(12).color(p.text_muted),
@@ -204,9 +335,6 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
             ]
             .spacing(12),
             row![
-                checkbox(app.config.dark_mode)
-                    .label("Tema Escuro (Dark Mode)")
-                    .on_toggle(Message::SettingsDarkModeChanged),
                 Space::new().width(Length::Fill),
                 button(text("Salvar Preferências").size(12))
                     .padding([8, 14])
@@ -327,6 +455,7 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
 
     let body = column![
         google_account_card,
+        appearance_card,
         systray_card,
         import_card,
         security_card,

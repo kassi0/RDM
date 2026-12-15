@@ -3,6 +3,7 @@
 **/*.rs.bk
 *.enc
 .env
+.env.oauth
 client_secret_*.json
 .xdp-*
 .DS_Store

@@ -299,12 +299,126 @@ impl std::fmt::Display for CloseBehavior {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum ThemePreset {
+    #[default]
+    Midnight,
+    CleanLight,
+    Nord,
+    Dracula,
+    CatppuccinMocha,
+    TokyoNight,
+    EmeraldForest,
+    SunsetAmber,
+    OceanBreeze,
+    WarmSand,
+}
+
+impl ThemePreset {
+    pub const ALL: [ThemePreset; 10] = [
+        ThemePreset::Midnight,
+        ThemePreset::CleanLight,
+        ThemePreset::Nord,
+        ThemePreset::Dracula,
+        ThemePreset::CatppuccinMocha,
+        ThemePreset::TokyoNight,
+        ThemePreset::EmeraldForest,
+        ThemePreset::SunsetAmber,
+        ThemePreset::OceanBreeze,
+        ThemePreset::WarmSand,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            ThemePreset::Midnight => "Midnight (Escuro)",
+            ThemePreset::CleanLight => "Clean Light (Claro)",
+            ThemePreset::Nord => "Nord",
+            ThemePreset::Dracula => "Dracula",
+            ThemePreset::CatppuccinMocha => "Catppuccin Mocha",
+            ThemePreset::TokyoNight => "Tokyo Night",
+            ThemePreset::EmeraldForest => "Emerald Forest",
+            ThemePreset::SunsetAmber => "Sunset Amber",
+            ThemePreset::OceanBreeze => "Ocean Breeze (Claro)",
+            ThemePreset::WarmSand => "Warm Sand (Claro)",
+        }
+    }
+
+    pub fn is_dark(self) -> bool {
+        !matches!(
+            self,
+            ThemePreset::CleanLight | ThemePreset::OceanBreeze | ThemePreset::WarmSand
+        )
+    }
+}
+
+impl std::fmt::Display for ThemePreset {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.label())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum AccentPalette {
+    #[default]
+    ThemeDefault,
+    Blue,
+    Emerald,
+    Violet,
+    Rose,
+    Amber,
+    Cyan,
+    Red,
+    Teal,
+}
+
+impl AccentPalette {
+    pub const ALL: [AccentPalette; 9] = [
+        AccentPalette::ThemeDefault,
+        AccentPalette::Blue,
+        AccentPalette::Emerald,
+        AccentPalette::Violet,
+        AccentPalette::Rose,
+        AccentPalette::Amber,
+        AccentPalette::Cyan,
+        AccentPalette::Red,
+        AccentPalette::Teal,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            AccentPalette::ThemeDefault => "Padrão do Tema",
+            AccentPalette::Blue => "Azul",
+            AccentPalette::Emerald => "Esmeralda",
+            AccentPalette::Violet => "Violeta",
+            AccentPalette::Rose => "Rosa",
+            AccentPalette::Amber => "Âmbar",
+            AccentPalette::Cyan => "Ciano",
+            AccentPalette::Red => "Vermelho",
+            AccentPalette::Teal => "Turquesa",
+        }
+    }
+}
+
+impl std::fmt::Display for AccentPalette {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.label())
+    }
+}
+
+pub fn default_bg_opacity() -> u8 {
+    78
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SyncedPreferences {
     pub systray_enabled: bool,
     pub close_behavior: CloseBehavior,
     pub dark_mode: bool,
+    pub theme_preset: Option<ThemePreset>,
+    pub accent_palette: AccentPalette,
+    #[serde(default = "default_bg_opacity")]
+    pub background_opacity: u8,
     pub auto_sync: bool,
     pub updated_at: DateTime<Utc>,
 }
@@ -315,6 +429,9 @@ impl Default for SyncedPreferences {
             systray_enabled: true,
             close_behavior: CloseBehavior::AskEveryTime,
             dark_mode: true,
+            theme_preset: None,
+            accent_palette: AccentPalette::ThemeDefault,
+            background_opacity: default_bg_opacity(),
             auto_sync: true,
             updated_at: DateTime::<Utc>::UNIX_EPOCH,
         }
@@ -721,6 +838,7 @@ mod tests {
             dark_mode: false,
             auto_sync: true,
             updated_at: Utc::now(),
+            ..Default::default()
         };
         vault.set_preferences(prefs.clone());
         assert_eq!(vault.revision, 5);

@@ -5,7 +5,9 @@ use crate::crypto::{
     decrypt_vault_and_key, encrypt_vault_with_key, DerivedVaultKey, VaultEnvelope,
 };
 use crate::icon::app_logo;
-use crate::model::{AuthMethod, CloseBehavior, ConnectionEntry, Folder, Protocol, Vault};
+use crate::model::{
+    AccentPalette, AuthMethod, CloseBehavior, ConnectionEntry, Folder, Protocol, ThemePreset, Vault,
+};
 use crate::protocols::rdp;
 use crate::protocols::rdp_client::{self, RdpCommand, RdpEvent, RdpMouseButton};
 use crate::protocols::sftp::{parent_remote_path, SftpEntry, SftpHandle};
@@ -14,7 +16,8 @@ use crate::protocols::ssh::{
 };
 use crate::protocols::vnc;
 use crate::theme::{
-    card_style, input_style, main_bg, palette, primary_button, secondary_button, status_bar_style,
+    card_style, input_style, main_bg, opaque_main_bg, palette, primary_button, secondary_button,
+    status_bar_style,
 };
 use crate::tray::TrayAction;
 use crate::ui::{
@@ -590,7 +593,13 @@ pub enum Message {
     SettingsClientIdChanged(String),
     SettingsClientSecretChanged(String),
     SettingsAutoSyncChanged(bool),
-    SettingsDarkModeChanged(bool),
+    SettingsThemePresetChanged(ThemePreset),
+    SettingsAccentPaletteChanged(AccentPalette),
+    SettingsBackgroundOpacityChanged(u8),
+    SettingsPickBackgroundImage,
+    BackgroundImagePicked(Option<PathBuf>),
+    BackgroundImageLoaded(String, Result<iced::widget::image::Handle, String>),
+    SettingsClearBackgroundImage,
     SettingsSystrayEnabledChanged(bool),
     SettingsCloseBehaviorChanged(CloseBehavior),
     SettingsDontAskCloseChanged(bool),
@@ -697,6 +706,7 @@ pub struct App {
     pub tray_available: bool,
     pub close_prompt: Option<ClosePromptState>,
     pub pending_exit_after_sync: bool,
+    pub background_image: Option<iced::widget::image::Handle>,
 
     // Settings password change
     pub change_pw_current: String,
@@ -739,6 +749,11 @@ impl App {
 
         let has_google = config.google_tokens.is_some();
         let tray_available = crate::tray::set_tray_enabled(config.systray_enabled);
+        let background_image = if !config.background_image_path.trim().is_empty() {
+            load_background_image_handle(&config.background_image_path).ok()
+        } else {
+            None
+        };
         let (main_win_id, open_window_task) =
             iced::window::open(crate::icon::main_window_settings());
 
@@ -811,12 +826,14 @@ impl App {
             tray_available,
             close_prompt: None,
             pending_exit_after_sync: false,
+            background_image,
             change_pw_current: String::new(),
             change_pw_new: String::new(),
             change_pw_confirm: String::new(),
             status_message,
             status_is_error: false,
         };
+        app.sync_active_theme();
 
         let mut init_tasks = vec![open_window_task.discard()];
         if app.config.google_tokens.is_some() {
@@ -955,7 +972,7 @@ impl App {
         container(content)
             .width(Length::Fill)
             .height(Length::Fill)
-            .style(main_bg(dark))
+            .style(opaque_main_bg(dark))
             .into()
     }
 
@@ -1008,12 +1025,17 @@ impl App {
         }
     }
 
+    pub fn sync_active_theme(&self) {
+        crate::theme::set_active_theme(crate::theme::ThemeAppearance {
+            preset: self.config.resolved_theme_preset(),
+            accent: self.config.accent_palette,
+            has_background_image: self.background_image.is_some(),
+            background_opacity: self.config.clamped_background_opacity(),
+        });
+    }
+
     pub fn theme(&self) -> Theme {
-        if self.config.dark_mode {
-            Theme::Dark
-        } else {
-            Theme::Light
-        }
+        crate::theme::iced_theme()
     }
 
     pub fn subscription(&self) -> Subscription<Message> {
@@ -1229,6 +1251,7 @@ impl App {
             if should_apply {
                 self.config.apply_synced_preferences(&vp);
                 let _ = self.config.save();
+                self.sync_active_theme();
                 self.tray_available = crate::tray::set_tray_enabled(self.config.systray_enabled);
                 return Task::none();
             }
@@ -3737,9 +3760,74 @@ impl App {
                 self.config.auto_sync = v;
                 self.persist_preferences_and_sync(false)
             }
-            Message::SettingsDarkModeChanged(v) => {
-                self.config.dark_mode = v;
+            Message::SettingsThemePresetChanged(preset) => {
+                self.config.theme_preset = Some(preset);
+                self.config.dark_mode = preset.is_dark();
+                self.sync_active_theme();
+                self.set_status(format!("Tema alterado para {}.", preset.label()), false);
                 self.persist_preferences_and_sync(false)
+            }
+            Message::SettingsAccentPaletteChanged(accent) => {
+                self.config.accent_palette = accent;
+                self.sync_active_theme();
+                self.set_status(
+                    format!("Paleta de destaque alterada para {}.", accent.label()),
+                    false,
+                );
+                self.persist_preferences_and_sync(false)
+            }
+            Message::SettingsBackgroundOpacityChanged(opacity) => {
+                self.config.background_opacity = opacity.clamp(20, 95);
+                self.sync_active_theme();
+                let _ = self.config.save();
+                Task::none()
+            }
+            Message::SettingsPickBackgroundImage => Task::perform(
+                async move {
+                    rfd::AsyncFileDialog::new()
+                        .set_title("Selecionar Imagem de Plano de Fundo")
+                        .add_filter("Imagens", &["png", "jpg", "jpeg", "webp", "bmp"])
+                        .pick_file()
+                        .await
+                        .map(|h| h.path().to_path_buf())
+                },
+                Message::BackgroundImagePicked,
+            ),
+            Message::BackgroundImagePicked(None) => Task::none(),
+            Message::BackgroundImagePicked(Some(path)) => {
+                let path_str = path.to_string_lossy().to_string();
+                self.set_status("Carregando imagem de plano de fundo...", false);
+                let path_clone = path_str.clone();
+                Task::perform(
+                    tokio::task::spawn_blocking(move || load_background_image_handle(&path_clone)),
+                    move |join_res| {
+                        let res = match join_res {
+                            Ok(r) => r,
+                            Err(e) => Err(format!("Falha ao processar imagem: {e}")),
+                        };
+                        Message::BackgroundImageLoaded(path_str.clone(), res)
+                    },
+                )
+            }
+            Message::BackgroundImageLoaded(path_str, Ok(handle)) => {
+                self.background_image = Some(handle);
+                self.config.background_image_path = path_str;
+                self.sync_active_theme();
+                let _ = self.config.save();
+                self.set_status("Imagem de plano de fundo aplicada.", false);
+                Task::none()
+            }
+            Message::BackgroundImageLoaded(_path_str, Err(err)) => {
+                self.set_status(format!("Erro ao carregar imagem de fundo: {err}"), true);
+                Task::none()
+            }
+            Message::SettingsClearBackgroundImage => {
+                self.background_image = None;
+                self.config.background_image_path.clear();
+                self.sync_active_theme();
+                let _ = self.config.save();
+                self.set_status("Imagem de plano de fundo removida.", false);
+                Task::none()
             }
             Message::SettingsSystrayEnabledChanged(v) => {
                 self.config.systray_enabled = v;
@@ -4608,6 +4696,26 @@ impl App {
             .style(main_bg(dark))
             .into();
 
+        let base: Element<'_, Message> = if let Some(bg_handle) = &self.background_image {
+            let appearance = crate::theme::active_theme();
+            stack![
+                iced::widget::image(bg_handle.clone())
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .content_fit(iced::ContentFit::Cover),
+                container(Space::new().width(Length::Fill).height(Length::Fill))
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .style(crate::theme::overlay_scrim_style(appearance)),
+                base,
+            ]
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .into()
+        } else {
+            base
+        };
+
         if let Some(cp) = &self.close_prompt {
             let drive_connected =
                 self.config.google_tokens.is_some() && self.drive_vault.is_some();
@@ -4991,6 +5099,23 @@ pub fn build_sftp_entry_from_host(conn: &ConnectionEntry) -> ConnectionEntry {
         }
     }
     sftp_conn
+}
+
+pub fn load_background_image_handle(path: &str) -> Result<iced::widget::image::Handle, String> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return Err("Caminho da imagem está vazio.".to_string());
+    }
+    let img = ::image::open(trimmed)
+        .map_err(|e| format!("Não foi possível abrir a imagem '{trimmed}': {e}"))?;
+    let resized = if img.width() > 1920 || img.height() > 1080 {
+        img.resize(1920, 1080, ::image::imageops::FilterType::Triangle)
+    } else {
+        img
+    };
+    let rgba = resized.to_rgba8();
+    let (w, h) = rgba.dimensions();
+    Ok(iced::widget::image::Handle::from_rgba(w, h, rgba.into_raw()))
 }
 
 #[cfg(test)]

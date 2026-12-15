@@ -1,0 +1,89 @@
+# Remote Access Manager — Notas de Lançamento (Releases)
+
+Histórico oficial de versões do **Remote Access Manager** para **Linux** (`.rpm` / `.deb`) e **Windows** (`.exe` / `Setup.exe`), pronto para publicação no GitHub Releases.
+
+---
+
+## v0.2.5 — Instância Única & Google OAuth Injetado no Build
+
+### Novidades
+- **Proteção contra Múltiplas Instâncias (ciente do Systray)**:
+  - O aplicativo adquire uma trava exclusiva do sistema operacional (`remote-access-manager.lock` via trava nativa de arquivo no Linux e Windows) durante toda a execução — incluindo quando minimizado para a bandeja do sistema (**Systray**).
+  - Ao tentar abrir o programa novamente quando já existe uma instância em execução, a nova instância exibe um aviso nativo (*"Já existe uma instância do Remote Access Manager em execução. Verifique a bandeja do sistema (Systray) ou a barra de tarefas."*) e é encerrada sem duplicar processos.
+- **Google OAuth Injetado em Tempo de Compilação (Sem Credenciais Hardcoded no Código-Fonte)**:
+  - Removidas todas as credenciais literais de Google OAuth do código-fonte (`src/config.rs`).
+  - O `build.rs` resolve `RUSTRDM_GOOGLE_CLIENT_ID` e `RUSTRDM_GOOGLE_CLIENT_SECRET` em tempo de compilação por variáveis de ambiente (ou Secrets do GitHub Actions), arquivo indicado em `RUSTRDM_GOOGLE_OAUTH_JSON`, arquivo local ignorado `client_secret_*.json` ou `.env.oauth`.
+  - Builds públicos sem variáveis de OAuth compilam normalmente e permitem informar o Client ID/Secret próprio nas Configurações ou Tela de Bloqueio.
+- **Documentação de Releases para GitHub**:
+  - Adicionado este arquivo `RELEASES.md` com o histórico completo das versões.
+
+### Como compilar com credenciais Google OAuth embutidas no Build
+```bash
+export RUSTRDM_GOOGLE_CLIENT_ID="seu-client-id.apps.googleusercontent.com"
+export RUSTRDM_GOOGLE_CLIENT_SECRET="seu-client-secret"
+cargo build --release
+```
+No GitHub Actions (`.github/workflows/release.yml`), cadastre os Secrets `RUSTRDM_GOOGLE_CLIENT_ID` e `RUSTRDM_GOOGLE_CLIENT_SECRET` nas configurações do repositório.
+
+### Instalação
+- **Fedora / RHEL (`.rpm`)**:
+  ```bash
+  sudo dnf install ./dist/remote-access-manager-0.2.5-1.*.rpm
+  ```
+- **Debian / Ubuntu (`.deb`)**:
+  ```bash
+  sudo apt install ./dist/remote-access-manager_0.2.5_amd64.deb
+  ```
+- **Windows**: Execute `RemoteAccessManager-0.2.5-Setup.exe` (instalador) ou `remote-access-manager.exe` (portátil).
+
+---
+
+## v0.2.4 — Sistema de Temas, Paleta de Cores & Plano de Fundo Customizado
+
+### Novidades
+- **10 Temas Base (Escuros e Claros)**:
+  - **Escuros**: `Midnight (Escuro)`, `Nord`, `Dracula`, `Catppuccin Mocha`, `Tokyo Night`, `Emerald Forest`, `Sunset Amber`.
+  - **Claros**: `Clean Light (Claro)`, `Ocean Breeze (Claro)`, `Warm Sand (Claro)`.
+- **Paleta de Cores de Destaque**:
+  - Seletor visual com 9 opções (`Padrão do Tema`, `Azul`, `Esmeralda`, `Violeta`, `Rosa`, `Âmbar`, `Ciano`, `Vermelho`, `Turquesa`) aplicadas em botões, bordas ativas, badges e destaques.
+- **Imagem de Plano de Fundo Customizável (por dispositivo)**:
+  - Escolha uma imagem local (`PNG`, `JPG`, `JPEG`, `WEBP`, `BMP`) em **Configurações → Temas, Paleta de Cores & Plano de Fundo**.
+  - Barra deslizante de **Escurecimento / Contraste (20%–95%)** com cartões e barra lateral translúcidos, mantendo máxima legibilidade dos textos e sessões.
+- **Sincronização na Nuvem**:
+  - O tema base, a paleta de destaque e a opacidade são salvos nas preferências criptografadas do cofre e sincronizados automaticamente com o Google Drive (enquanto o caminho local da imagem permanece por computador).
+
+---
+
+## v0.2.2 — Abas Destacáveis em Janelas Independentes (Multi-Monitor)
+
+### Novidades
+- Possibilidade de destacar qualquer aba aberta (**RDP**, **SSH** ou **SFTP**) para uma janela independente do sistema operacional (`↗`), permitindo distribuir sessões em múltiplos monitores.
+- Botão rápido para reacoplar (`↙ Voltar p/ Aba`) à janela principal sem derrubar a conexão.
+- Renderização RDP em faixas horizontais síncronas (`RdpFrameStrip`) com foco de teclado roteado corretamente por janela.
+
+---
+
+## v0.2.1 — Importação `.rdg` do Microsoft RDCMan
+
+### Novidades
+- Importador nativo de arquivos `.rdg` do **Microsoft Remote Desktop Connection Manager (RDCMan)**, preservando grupos/pastas, servidores RDP, perfis e herança de credenciais, portas, resolução e área de transferência bidirecional.
+- Detecção e contabilização segura de senhas protegidas por DPAPI do Windows.
+
+---
+
+## v0.2.0 — Systray Sincronizado, Ícone Oficial e Instalador Windows
+
+### Novidades
+- Ícone oficial aplicado em janelas, Systray, atalhos Linux (`.desktop` / `hicolor`), recursos Win32 (`.ico`) e instalador NSIS.
+- Minimização real para a bandeja do sistema (**Systray**) compatível com Linux (Wayland/X11 via D-Bus `StatusNotifierItem`) e Windows.
+- Diálogo de confirmação ao fechar a janela com opção *"Não perguntar novamente"*, sincronizado no cofre do Google Drive.
+- Tela de bloqueio centralizada e pipeline completo de cross-compilação e instalador Windows (`RemoteAccessManager-Setup.exe`).
+
+---
+
+## v0.1.0 — Lançamento Inicial
+
+### Novidades
+- Gerenciador nativo de conexões **RDP**, **SSH**, **SFTP** e **VNC** em Rust (`iced 0.14`).
+- Cofre **Local** separado do cofre **Google Drive** com criptografia ponta a ponta (**Argon2id + AES-256-GCM**) e login OAuth 2.0 + PKCE via Gmail.
+- Importação do **Devolutions RDM** (`.rdm` / `.xml` / `.csv` / `.json`), busca/filtros, árvore de pastas, edição/movimentação de hosts e transferência bidirecional de área de transferência.

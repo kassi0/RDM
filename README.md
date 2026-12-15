@@ -67,10 +67,10 @@ Para gerar o `.rpm` em `dist/`:
 Para instalar o `.rpm` gerado no Fedora (instalando automaticamente `freerdp`, `tigervnc` e bibliotecas gráficas necessárias):
 
 ```bash
-sudo dnf install ./dist/remote-access-manager-0.2.2-1.*.rpm
+sudo dnf install ./dist/remote-access-manager-0.2.5-1.*.rpm
 ```
 
-### 2. Executável `.exe` e Instalador para Windows (`RemoteAccessManager-0.2.2-Setup.exe`)
+### 2. Executável `.exe` e Instalador para Windows (`RemoteAccessManager-0.2.5-Setup.exe`)
 
 **Opção A — Gerar direto pelo Fedora (cross-compile + NSIS):**
 
@@ -86,7 +86,9 @@ winget install NSIS.NSIS
 .\packaging\windows\build-windows.ps1
 ```
 
-Os arquivos finais serão gerados em `dist\remote-access-manager.exe` e `dist\RemoteAccessManager-0.2.2-Setup.exe`.
+Os arquivos finais serão gerados em `dist\remote-access-manager.exe` e `dist\RemoteAccessManager-0.2.5-Setup.exe`.
+
+Consulte também o histórico de alterações completo em [RELEASES.md](RELEASES.md).
 
 ---
 
@@ -104,7 +106,7 @@ Para que o aplicativo conecte à sua conta Google e salve o cofre criptografado 
 5. Vá em **APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth**:
    - Tipo de aplicativo: **App para computador (Desktop app)**.
    - Copie o **Client ID** (e o **Client Secret**, se exibido).
-6. No **Remote Access Manager** (na tela inicial ou em **Configurações**), cole o **Client ID** (e o Client Secret, se houver) — ou defina as variáveis de ambiente `RUSTRDM_GOOGLE_CLIENT_ID` e `RUSTRDM_GOOGLE_CLIENT_SECRET` — e clique em **Entrar com Google (Gmail)**.
+6. No **Remote Access Manager** (na tela inicial ou em **Configurações**), cole o **Client ID** (e o Client Secret, se houver) — ou injete no build/ambiente com `RUSTRDM_GOOGLE_CLIENT_ID` e `RUSTRDM_GOOGLE_CLIENT_SECRET` (ou `client_secret_*.json` local / `.env.oauth` fora do Git) — e clique em **Entrar com Google (Gmail)**.
 
 > **Importante:** Sempre lembre da sua **Senha Mestra**. Como o cofre é criptografado localmente antes do upload para o Google Drive, não existe recuperação caso você perca a senha mestra.
 
