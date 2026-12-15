@@ -33,7 +33,7 @@ impl ImportReport {
         }
         if self.encrypted_passwords_count > 0 {
             parts.push(format!(
-                "{} senhas protegidas por SafePassword não puderam ser lidas (exporte do RDM em CSV/JSON com 'Include credentials' para incluir senhas)",
+                "{} senhas criptografadas (SafePassword/DPAPI) não puderam ser lidas e ficaram em branco",
                 self.encrypted_passwords_count
             ));
         }
@@ -44,12 +44,7 @@ impl ImportReport {
 pub fn import_from_path(vault: &mut Vault, path: &Path) -> Result<ImportReport> {
     let bytes = fs::read(path)
         .with_context(|| format!("Falha ao ler arquivo {}", path.display()))?;
-    let raw_str = String::from_utf8(bytes).map_err(|_| {
-        anyhow!(
-            "O arquivo '{}' não é texto UTF-8 válido (pode estar criptografado/binário). Exporte do RDM sem criptografia Master Key, ou exporte em CSV/JSON.",
-            path.display()
-        )
-    })?;
+    let raw_str = decode_import_text(&bytes, path)?;
     let text = raw_str.trim_start_matches('\u{feff}').trim();
     if text.is_empty() {
         return Err(anyhow!("O arquivo selecionado está vazio."));
@@ -62,6 +57,7 @@ pub fn import_from_path(vault: &mut Vault, path: &Path) -> Result<ImportReport> 
         .to_ascii_lowercase();
 
     match ext.as_str() {
+        "rdg" => import_rdg_xml(vault, text),
         "rdm" | "xml" => import_rdm_xml(vault, text),
         "json" => import_rdm_json(vault, text),
         "csv" => import_rdm_csv(vault, text),
@@ -77,6 +73,42 @@ pub fn import_from_path(vault: &mut Vault, path: &Path) -> Result<ImportReport> 
     }
 }
 
+fn decode_import_text(bytes: &[u8], path: &Path) -> Result<String> {
+    if let Some(rest) = bytes.strip_prefix(&[0xFF, 0xFE]) {
+        let (chunks, rem) = rest.as_chunks::<2>();
+        if !rem.is_empty() {
+            return Err(anyhow!(
+                "Arquivo UTF-16LE inválido em '{}'.",
+                path.display()
+            ));
+        }
+        let units: Vec<u16> = chunks.iter().copied().map(u16::from_le_bytes).collect();
+        return String::from_utf16(&units).map_err(|_| {
+            anyhow!("Falha ao decodificar UTF-16LE em '{}'.", path.display())
+        });
+    }
+    if let Some(rest) = bytes.strip_prefix(&[0xFE, 0xFF]) {
+        let (chunks, rem) = rest.as_chunks::<2>();
+        if !rem.is_empty() {
+            return Err(anyhow!(
+                "Arquivo UTF-16BE inválido em '{}'.",
+                path.display()
+            ));
+        }
+        let units: Vec<u16> = chunks.iter().copied().map(u16::from_be_bytes).collect();
+        return String::from_utf16(&units).map_err(|_| {
+            anyhow!("Falha ao decodificar UTF-16BE em '{}'.", path.display())
+        });
+    }
+    let utf8_bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
+    String::from_utf8(utf8_bytes.to_vec()).map_err(|_| {
+        anyhow!(
+            "O arquivo '{}' não é texto UTF-8 válido (pode estar criptografado/binário). Exporte do RDM sem criptografia Master Key, ou exporte em CSV/JSON.",
+            path.display()
+        )
+    })
+}
+
 pub fn import_rdm_xml(vault: &mut Vault, xml_content: &str) -> Result<ImportReport> {
     let trimmed = xml_content.trim_start_matches('\u{feff}').trim();
     if trimmed.contains("<EncryptedData")
@@ -90,11 +122,14 @@ pub fn import_rdm_xml(vault: &mut Vault, xml_content: &str) -> Result<ImportRepo
 
     let doc = Document::parse(trimmed).map_err(|e| {
         anyhow!(
-            "XML inválido no arquivo .rdm ({e}). Se o arquivo estiver criptografado, exporte sem senha/Master Key ou use CSV/JSON."
+            "XML inválido no arquivo ({e}). Se o arquivo estiver criptografado, exporte sem senha/Master Key ou use CSV/JSON."
         )
     })?;
 
     let root = doc.root_element();
+    if root.tag_name().name().eq_ignore_ascii_case("RDCMan") {
+        return import_rdg_doc(&doc, vault);
+    }
     if root.tag_name().name().eq_ignore_ascii_case("Encrypted") {
         return Err(anyhow!(
             "Arquivo .rdm criptografado não suportado diretamente. Exporte do RDM sem Master Key ou em CSV/JSON."
@@ -109,6 +144,301 @@ pub fn import_rdm_xml(vault: &mut Vault, xml_content: &str) -> Result<ImportRepo
     }
 
     Ok(report)
+}
+
+#[derive(Debug, Clone, Default)]
+struct RdgCreds {
+    username: String,
+    domain: String,
+    clear_password: String,
+    has_encrypted_password: bool,
+}
+
+#[derive(Debug, Clone)]
+struct RdgInheritedSettings {
+    creds: RdgCreds,
+    port: Option<u16>,
+    width: Option<u32>,
+    height: Option<u32>,
+    fullscreen: bool,
+    same_size_as_client_area: bool,
+    clipboard: bool,
+}
+
+impl Default for RdgInheritedSettings {
+    fn default() -> Self {
+        Self {
+            creds: RdgCreds::default(),
+            port: None,
+            width: None,
+            height: None,
+            fullscreen: false,
+            same_size_as_client_area: true,
+            clipboard: true,
+        }
+    }
+}
+
+pub fn import_rdg_xml(vault: &mut Vault, xml_content: &str) -> Result<ImportReport> {
+    let trimmed = xml_content.trim_start_matches('\u{feff}').trim();
+    let doc = Document::parse(trimmed).map_err(|e| anyhow!("XML inválido no arquivo .rdg ({e})."))?;
+    if !doc
+        .root_element()
+        .tag_name()
+        .name()
+        .eq_ignore_ascii_case("RDCMan")
+    {
+        return Err(anyhow!(
+            "Arquivo .rdg inválido: elemento raiz <RDCMan> não encontrado."
+        ));
+    }
+    import_rdg_doc(&doc, vault)
+}
+
+fn import_rdg_doc(doc: &Document<'_>, vault: &mut Vault) -> Result<ImportReport> {
+    let mut report = ImportReport::default();
+    let root = doc.root_element();
+    let profiles = HashMap::new();
+    let settings = RdgInheritedSettings::default();
+
+    for child in root.children().filter(|n| n.is_element()) {
+        let tag = child.tag_name().name();
+        if tag.eq_ignore_ascii_case("file") || tag.eq_ignore_ascii_case("group") {
+            walk_rdg_container(child, vault, &mut report, "", &profiles, &settings);
+        } else if tag.eq_ignore_ascii_case("server") {
+            process_rdg_server(child, vault, &mut report, "", &profiles, &settings);
+        }
+    }
+
+    if report.imported_connections > 0 || report.created_folders > 0 {
+        vault.bump_revision();
+    }
+
+    Ok(report)
+}
+
+fn walk_rdg_container(
+    container_node: Node<'_, '_>,
+    vault: &mut Vault,
+    report: &mut ImportReport,
+    parent_folder: &str,
+    parent_profiles: &HashMap<String, RdgCreds>,
+    parent_settings: &RdgInheritedSettings,
+) {
+    let mut profiles = parent_profiles.clone();
+    collect_rdg_profiles(container_node, &mut profiles);
+
+    let settings = merge_rdg_settings(container_node, &profiles, parent_settings);
+
+    let raw_name = rdg_properties_text(container_node, &["name"]).unwrap_or_default();
+    let folder_path = join_folder_paths(parent_folder, &raw_name);
+    if !folder_path.is_empty() {
+        let _ = ensure_folder_path(vault, &folder_path, report);
+    }
+
+    for child in container_node.children().filter(|n| n.is_element()) {
+        let tag = child.tag_name().name();
+        if tag.eq_ignore_ascii_case("group") {
+            walk_rdg_container(child, vault, report, &folder_path, &profiles, &settings);
+        } else if tag.eq_ignore_ascii_case("server") {
+            process_rdg_server(child, vault, report, &folder_path, &profiles, &settings);
+        }
+    }
+}
+
+fn process_rdg_server(
+    server_node: Node<'_, '_>,
+    vault: &mut Vault,
+    report: &mut ImportReport,
+    folder_path: &str,
+    profiles: &HashMap<String, RdgCreds>,
+    parent_settings: &RdgInheritedSettings,
+) {
+    let raw_host = rdg_properties_text(server_node, &["name"]).unwrap_or_default();
+    if raw_host.trim().is_empty() {
+        return;
+    }
+
+    let settings = merge_rdg_settings(server_node, profiles, parent_settings);
+    let display_name = rdg_properties_text(server_node, &["displayName"]).unwrap_or_default();
+    let notes = rdg_properties_text(server_node, &["comment", "description"]).unwrap_or_default();
+
+    let (host, port) = split_host_and_port(&raw_host, settings.port, Protocol::Rdp.default_port());
+    if host.is_empty() {
+        return;
+    }
+
+    let entry_name = if display_name.trim().is_empty() {
+        host.clone()
+    } else {
+        display_name.trim().to_string()
+    };
+
+    if settings.creds.has_encrypted_password && settings.creds.clear_password.is_empty() {
+        report.encrypted_passwords_count += 1;
+    }
+
+    let folder_id = ensure_folder_path(vault, folder_path, report);
+    let mut entry = ConnectionEntry::new(Protocol::Rdp, entry_name, host);
+    entry.port = port;
+    entry.folder_id = folder_id;
+    entry.username = settings.creds.username.trim().to_string();
+    entry.password = settings.creds.clear_password;
+    entry.notes = notes;
+
+    let domain = settings.creds.domain.trim();
+    if domain == "." && (entry.username.starts_with(".\\") || entry.username.starts_with("./")) {
+        entry.rdp.domain = String::new();
+    } else {
+        entry.rdp.domain = domain.to_string();
+    }
+
+    entry.rdp.fullscreen = settings.fullscreen;
+    entry.rdp.dynamic_resolution = settings.same_size_as_client_area;
+    entry.rdp.clipboard = settings.clipboard;
+    if let Some(w) = settings.width.filter(|&v| v >= 640) {
+        entry.rdp.width = w;
+    }
+    if let Some(h) = settings.height.filter(|&v| v >= 480) {
+        entry.rdp.height = h;
+    }
+
+    insert_or_skip_duplicate(vault, entry, report);
+}
+
+fn collect_rdg_profiles(node: Node<'_, '_>, profiles: &mut HashMap<String, RdgCreds>) {
+    for child in node.children().filter(|n| n.is_element()) {
+        if child.tag_name().name().eq_ignore_ascii_case("credentialsProfiles") {
+            for prof in child.children().filter(|n| {
+                n.is_element()
+                    && n.tag_name()
+                        .name()
+                        .eq_ignore_ascii_case("credentialsProfile")
+            }) {
+                let Some(profile_name) = xml_text(prof, &["profileName"]) else {
+                    continue;
+                };
+                let (clear_pw, has_enc_pw) = parse_rdg_password(prof);
+                profiles.insert(
+                    profile_name.trim().to_ascii_lowercase(),
+                    RdgCreds {
+                        username: xml_text(prof, &["userName", "username"]).unwrap_or_default(),
+                        domain: xml_text(prof, &["domain"]).unwrap_or_default(),
+                        clear_password: clear_pw.unwrap_or_default(),
+                        has_encrypted_password: has_enc_pw,
+                    },
+                );
+            }
+        }
+    }
+}
+
+fn merge_rdg_settings(
+    node: Node<'_, '_>,
+    profiles: &HashMap<String, RdgCreds>,
+    parent: &RdgInheritedSettings,
+) -> RdgInheritedSettings {
+    let mut out = parent.clone();
+
+    for child in node.children().filter(|n| n.is_element()) {
+        let tag = child.tag_name().name();
+        if tag.eq_ignore_ascii_case("logonCredentials") && !rdg_inherits_parent(child) {
+            let mut creds = RdgCreds::default();
+            if let Some(profile_name) = xml_text(child, &["profileName"]) {
+                if let Some(found) = profiles.get(&profile_name.trim().to_ascii_lowercase()) {
+                    creds = found.clone();
+                }
+            }
+            if let Some(u) = xml_text(child, &["userName", "username"]) {
+                creds.username = u;
+            }
+            if let Some(d) = xml_text(child, &["domain"]) {
+                creds.domain = d;
+            }
+            let (clear_pw, has_enc_pw) = parse_rdg_password(child);
+            if let Some(pw) = clear_pw {
+                creds.clear_password = pw;
+                creds.has_encrypted_password = false;
+            } else if has_enc_pw {
+                creds.clear_password.clear();
+                creds.has_encrypted_password = true;
+            }
+            out.creds = creds;
+        } else if tag.eq_ignore_ascii_case("connectionSettings") && !rdg_inherits_parent(child) {
+            out.port = xml_text(child, &["port"])
+                .and_then(|s| s.parse::<u16>().ok())
+                .filter(|&p| p > 0);
+        } else if tag.eq_ignore_ascii_case("remoteDesktop") && !rdg_inherits_parent(child) {
+            if let Some(fs) = xml_text(child, &["fullScreen"]) {
+                out.fullscreen = parse_bool(&fs);
+            }
+            if let Some(same) = xml_text(child, &["sameSizeAsClientArea"]) {
+                out.same_size_as_client_area = parse_bool(&same);
+            }
+            if let Some(size_str) = xml_text(child, &["size"]) {
+                if let Some((w, h)) = parse_rdg_size(&size_str) {
+                    out.width = Some(w);
+                    out.height = Some(h);
+                }
+            }
+            if let Some(w) = xml_text(child, &["width"]).and_then(|s| s.parse::<u32>().ok()) {
+                out.width = Some(w);
+            }
+            if let Some(h) = xml_text(child, &["height"]).and_then(|s| s.parse::<u32>().ok()) {
+                out.height = Some(h);
+            }
+        } else if tag.eq_ignore_ascii_case("localResources") && !rdg_inherits_parent(child) {
+            if let Some(clip) = xml_text(child, &["redirectClipboard"]) {
+                out.clipboard = parse_bool(&clip);
+            }
+        }
+    }
+
+    out
+}
+
+fn rdg_inherits_parent(section: Node<'_, '_>) -> bool {
+    section
+        .attribute("inherit")
+        .is_none_or(|v| v.trim().eq_ignore_ascii_case("FromParent"))
+}
+
+fn rdg_properties_text(parent: Node<'_, '_>, names: &[&str]) -> Option<String> {
+    for child in parent.children().filter(|n| n.is_element()) {
+        if child.tag_name().name().eq_ignore_ascii_case("properties") {
+            if let Some(v) = xml_text(child, names) {
+                return Some(v);
+            }
+        }
+    }
+    xml_text(parent, names)
+}
+
+fn parse_rdg_password(parent: Node<'_, '_>) -> (Option<String>, bool) {
+    for child in parent.children().filter(|n| n.is_element()) {
+        if child.tag_name().name().eq_ignore_ascii_case("password") {
+            let txt = child.text().map(str::trim).unwrap_or("");
+            if txt.is_empty() {
+                return (None, false);
+            }
+            let store_clear = child
+                .attribute("storeAsClearText")
+                .is_some_and(parse_bool);
+            if store_clear {
+                return (Some(txt.to_string()), false);
+            }
+            return (None, true);
+        }
+    }
+    (None, false)
+}
+
+fn parse_rdg_size(raw: &str) -> Option<(u32, u32)> {
+    let lower = raw.trim().to_ascii_lowercase();
+    let (w_str, h_str) = lower.split_once('x')?;
+    let w = w_str.trim().parse::<u32>().ok()?;
+    let h = h_str.trim().parse::<u32>().ok()?;
+    Some((w, h))
 }
 
 fn walk_xml_connections(
@@ -935,5 +1265,145 @@ mod tests {
         assert_eq!(report.imported_connections, 1);
         assert_eq!(report.created_folders, 1);
         assert_eq!(vault.connections[0].password, "json-password");
+    }
+
+    #[test]
+    fn import_rdg_xml_with_profiles_groups_and_inheritance() {
+        let rdg = r#"<?xml version="1.0" encoding="utf-8"?>
+<RDCMan programVersion="2.93" schemaVersion="3">
+  <file>
+    <credentialsProfiles>
+      <credentialsProfile inherit="None">
+        <profileName scope="Local">AdminClear</profileName>
+        <userName>adm_local</userName>
+        <password storeAsClearText="True">SenhaClara123!</password>
+        <domain>CORP</domain>
+      </credentialsProfile>
+      <credentialsProfile inherit="None">
+        <profileName scope="Local">AdminDpapi</profileName>
+        <userName>.\administrator</userName>
+        <password>AQAAANCMnd8ENCRYPTED</password>
+        <domain>.</domain>
+      </credentialsProfile>
+    </credentialsProfiles>
+    <properties>
+      <name>Empresa</name>
+    </properties>
+    <remoteDesktop inherit="None">
+      <sameSizeAsClientArea>False</sameSizeAsClientArea>
+      <fullScreen>True</fullScreen>
+      <size>1600 x 900</size>
+    </remoteDesktop>
+    <localResources inherit="None">
+      <redirectClipboard>False</redirectClipboard>
+    </localResources>
+    <group>
+      <properties>
+        <name>Producao</name>
+      </properties>
+      <logonCredentials inherit="None">
+        <profileName scope="File">AdminClear</profileName>
+      </logonCredentials>
+      <connectionSettings inherit="None">
+        <port>3391</port>
+      </connectionSettings>
+      <server>
+        <properties>
+          <displayName>SRV-SQL01</displayName>
+          <name>10.10.1.50</name>
+          <comment>Banco principal</comment>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <name>10.10.1.51:3399</name>
+        </properties>
+        <logonCredentials inherit="None">
+          <profileName scope="File">AdminDpapi</profileName>
+        </logonCredentials>
+      </server>
+    </group>
+  </file>
+</RDCMan>"#;
+
+        let mut vault = Vault::new();
+        let report = import_rdg_xml(&mut vault, rdg).unwrap();
+
+        assert_eq!(report.created_folders, 2); // Empresa -> Producao
+        assert_eq!(report.imported_connections, 2);
+        assert_eq!(report.encrypted_passwords_count, 1);
+
+        let sql = vault
+            .connections
+            .iter()
+            .find(|c| c.name == "SRV-SQL01")
+            .unwrap();
+        assert_eq!(sql.protocol, Protocol::Rdp);
+        assert_eq!(sql.host, "10.10.1.50");
+        assert_eq!(sql.port, 3391);
+        assert_eq!(sql.username, "adm_local");
+        assert_eq!(sql.password, "SenhaClara123!");
+        assert_eq!(sql.rdp.domain, "CORP");
+        assert_eq!(sql.rdp.width, 1600);
+        assert_eq!(sql.rdp.height, 900);
+        assert!(sql.rdp.fullscreen);
+        assert!(!sql.rdp.dynamic_resolution);
+        assert!(!sql.rdp.clipboard);
+        assert_eq!(sql.notes, "Banco principal");
+
+        let dpapi_srv = vault
+            .connections
+            .iter()
+            .find(|c| c.name == "10.10.1.51")
+            .unwrap();
+        assert_eq!(dpapi_srv.host, "10.10.1.51");
+        assert_eq!(dpapi_srv.port, 3391);
+        assert_eq!(dpapi_srv.username, r".\administrator");
+        assert_eq!(dpapi_srv.rdp.domain, "");
+        assert_eq!(dpapi_srv.password, "");
+
+        let second = import_rdg_xml(&mut vault, rdg).unwrap();
+        assert_eq!(second.imported_connections, 0);
+        assert_eq!(second.skipped_duplicates, 2);
+    }
+
+    #[test]
+    fn import_example_servidores_windows_rdg() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("ServidoresWindows.rdg");
+        if !path.exists() {
+            return;
+        }
+        let mut vault = Vault::new();
+        let report = import_from_path(&mut vault, &path).unwrap();
+
+        assert_eq!(report.created_folders, 1);
+        assert_eq!(report.imported_connections, 42);
+        assert_eq!(report.encrypted_passwords_count, 2);
+        assert_eq!(vault.folders[0].name, "ServidoresWindows");
+
+        let srv_25 = vault
+            .connections
+            .iter()
+            .find(|c| c.host == "10.21.2.25")
+            .unwrap();
+        assert_eq!(srv_25.username, r".\administrator");
+        assert_eq!(srv_25.password, "");
+
+        let clinica = vault
+            .connections
+            .iter()
+            .find(|c| c.host == "10.21.246.201")
+            .unwrap();
+        assert_eq!(clinica.name, "10.21.246.201 - CLINICA DEV");
+        assert_eq!(clinica.username, r".\administrator");
+        assert_eq!(clinica.rdp.domain, "");
+        assert_eq!(clinica.password, "");
+
+        let detran = vault
+            .connections
+            .iter()
+            .find(|c| c.name == "10.21.246.18 - DETRAN-DTRBGCON")
+            .unwrap();
+        assert_eq!(detran.host, "DETRAN-DTRBGCON");
     }
 }

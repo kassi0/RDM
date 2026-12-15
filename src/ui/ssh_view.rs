@@ -1,4 +1,4 @@
-use crate::app::{Message, SshSessionState, SshStatus};
+use crate::app::{DetachedTab, Message, SshSessionState, SshStatus};
 use crate::theme::{
     badge_style, card_style, danger_button, palette, primary_button, secondary_button,
 };
@@ -11,7 +11,11 @@ use iced::widget::{button, column, container, row, text, Space};
 use iced::{Alignment, Color, Element, Font, Length, Point, Rectangle, Renderer, Size, Theme};
 use uuid::Uuid;
 
-pub fn view_ssh_tab<'a>(session: &'a SshSessionState, dark: bool) -> Element<'a, Message> {
+pub fn view_ssh_tab<'a>(
+    session: &'a SshSessionState,
+    is_detached: bool,
+    dark: bool,
+) -> Element<'a, Message> {
     let p = palette(dark);
 
     let (status_label, status_color) = match &session.status {
@@ -45,6 +49,18 @@ pub fn view_ssh_tab<'a>(session: &'a SshSessionState, dark: bool) -> Element<'a,
         );
     }
 
+    let detach_btn = if is_detached {
+        button(text("↙ Voltar p/ Aba").size(12))
+            .padding([5, 10])
+            .style(secondary_button(dark))
+            .on_press(Message::ReattachTab(DetachedTab::Ssh(session.id)))
+    } else {
+        button(text("↗ Janela").size(12))
+            .padding([5, 10])
+            .style(secondary_button(dark))
+            .on_press(Message::DetachTab(DetachedTab::Ssh(session.id)))
+    };
+
     toolbar = toolbar
         .push(
             button(text("A-").size(12))
@@ -76,6 +92,7 @@ pub fn view_ssh_tab<'a>(session: &'a SshSessionState, dark: bool) -> Element<'a,
                 .style(primary_button(dark))
                 .on_press(Message::SshReconnect(session.id)),
         )
+        .push(detach_btn)
         .push(
             button(text("Fechar").size(12))
                 .padding([5, 10])

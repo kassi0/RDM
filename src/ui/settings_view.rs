@@ -229,10 +229,10 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
 
     let import_card = container(
         column![
-            text("Importar do Devolutions RDM (.rdm / .csv / .json)")
+            text("Importar do Devolutions RDM ou RDCMan (.rdm / .rdg / .csv / .json)")
                 .size(16)
                 .color(p.text_primary),
-            text("Importe pastas, hosts, usuários e configurações de arquivos .rdm (XML sem senha Master Key). Para trazer também as senhas, exporte do Devolutions RDM em CSV ou JSON marcando 'Include credentials'.")
+            text("Importe pastas/grupos, hosts, usuários e configurações de arquivos .rdm (Devolutions RDM sem Master Key) ou .rdg (Microsoft RDCMan). Para trazer também as senhas protegidas do RDM, exporte em CSV ou JSON marcando 'Include credentials'.")
                 .size(12)
                 .color(p.text_muted),
             row![
@@ -244,7 +244,7 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
                 )
                 .padding(7),
                 Space::new().width(Length::Fill),
-                button(text("Importar arquivo RDM...").size(12))
+                button(text("Importar arquivo (.rdm / .rdg)...").size(12))
                     .padding([8, 14])
                     .style(primary_button(dark))
                     .on_press(Message::PickRdmImportFile),

@@ -1,0 +1,280 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RDCMan programVersion="2.93" schemaVersion="3">
+  <file>
+    <credentialsProfiles>
+      <credentialsProfile inherit="None">
+        <profileName scope="Local">.\administrator</profileName>
+        <userName>.\administrator</userName>
+        <password>AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAF5NrznQWlUuCKLg749HIhwAAAAACAAAAAAAQZgAAAAEAACAAAAAALLTdqkbUJzSCUUKlSiQKVIaOshZDWX5AWTO7g4mwSgAAAAAOgAAAAAIAACAAAACDCcOqNYxJn6wHkps7C2q1gpyIEQ4OtUoB4Co7a0RVDzAAAACHSvnC5rBVVOv/MW62YelUXZckKbRkT3ec853beMV4h0G7tC6EdcvtKn1iWA9UiX9AAAAAzXld1sGoWSFjKtGB16Ghq2zFsg1h5oVJ9xzjkAZBAkqpZ2HqdE0S/D/iGmT8o6u8oLDCVnn/5ummMkj/BasPqA==</password>
+        <domain>.</domain>
+      </credentialsProfile>
+    </credentialsProfiles>
+    <properties>
+      <expanded>False</expanded>
+      <name>ServidoresWindows</name>
+    </properties>
+    <server>
+      <properties>
+        <displayName>10.21.1.48 - PORTAL SISTEMA_INTRANET</displayName>
+        <name>10.21.1.48</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.1.49 - INTRANET</displayName>
+        <name>10.21.1.49</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.1.95 - FILE SERVER</displayName>
+        <name>10.21.1.95</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.1.200 - DETRAN_FTP</displayName>
+        <name>10.21.1.200</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <name>10.21.2.25</name>
+      </properties>
+      <logonCredentials inherit="None">
+        <profileName scope="File">.\administrator</profileName>
+      </logonCredentials>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.3 - AD01</displayName>
+        <name>10.21.246.3</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.8 - FERRAMENTAS DESENVOLVIMENTO</displayName>
+        <name>10.21.246.8</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.10 - AD02</displayName>
+        <name>10.21.246.10</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.12 - ALTERYXSERVER</displayName>
+        <name>10.21.246.12</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.13 - ALTERYXCONECT</displayName>
+        <name>10.21.246.13</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.14 - CALABAR</displayName>
+        <name>10.21.246.14</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.16 - BARRIS</displayName>
+        <name>10.21.246.16</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.17 - GRACA</displayName>
+        <name>10.21.246.17</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.18 - DETRAN-DTRBGCON</displayName>
+        <name>DETRAN-DTRBGCON</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.20 - CANELA</displayName>
+        <name>10.21.246.20</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.21 - FILE SERVER - New</displayName>
+        <name>10.21.246.21</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.24 - BI_HOMOLOGACAO</displayName>
+        <name>10.21.246.24</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.25 - DETRAN_BI_PRD</displayName>
+        <name>10.21.246.25</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.31 - ALTYX_DV1</displayName>
+        <name>10.21.246.31</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.32 - ALTYX_DV2</displayName>
+        <name>10.21.246.32</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.43 - DXL-BROKER</displayName>
+        <name>10.21.246.43</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.44 - DXL-BROKER2</displayName>
+        <name>10.21.246.44</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.83 - BEIRU - BCO</displayName>
+        <name>10.21.246.83</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.101 - AD</displayName>
+        <name>10.21.246.101</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.120 - GITHUB</displayName>
+        <name>10.21.246.120</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.130 - DCORPORATIVO</displayName>
+        <name>10.21.246.130</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.133 - SQL Legado</displayName>
+        <name>10.21.246.133</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.163 - FACIAL Dev</displayName>
+        <name>10.21.246.163</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.169 - REDIS</displayName>
+        <name>10.21.246.169</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.182 - DETRAN_DSI-RESTORE</displayName>
+        <name>10.21.246.182</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.183 - OPCON</displayName>
+        <name>10.21.246.183</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.193 - PRINT SERVER</displayName>
+        <name>10.21.246.193</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.199 - ARENOSO</displayName>
+        <name>10.21.246.199</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.200 - DETRAN_PORTAL</displayName>
+        <name>10.21.246.200</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.201 - CLINICA DEV</displayName>
+        <name>10.21.246.201</name>
+      </properties>
+      <logonCredentials inherit="None">
+        <profileName scope="Local">Custom</profileName>
+        <userName>.\administrator</userName>
+        <password>AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAF5NrznQWlUuCKLg749HIhwAAAAACAAAAAAAQZgAAAAEAACAAAABaVB6BnWm+FivELTiZ7fQrpUrXNsxDQDOCa844/IPbkgAAAAAOgAAAAAIAACAAAAC7manrrraX1lWDxpAcXBCTgETnNapHqnOb5GF4Lkv+wCAAAADFdGNZF+V46imh+wpl1a5z7oPDHEkzAsupWAmrajBBlEAAAABh9nvp5DK7VPW2RUVZDGe9EUKX4tYTQb/vFqEw09+G6Hq/CXFToqypgLHGJTEu3YDkll8F/MgCJARLIVvWJmmi</password>
+        <domain>.</domain>
+      </logonCredentials>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.233 - DETRAN_BI</displayName>
+        <name>10.21.246.233</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.239 - NIPA</displayName>
+        <name>10.21.246.239</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.240 - BARRAMENTO</displayName>
+        <name>10.21.246.240</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.241 - DETRAN_OBSERVAB</displayName>
+        <name>10.21.246.241</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.249 - Portal Servico - PRE PROD</displayName>
+        <name>10.21.246.249</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.250 - AntiVirus</displayName>
+        <name>10.21.246.250</name>
+      </properties>
+    </server>
+    <server>
+      <properties>
+        <displayName>10.21.246.251 - WSUS</displayName>
+        <name>10.21.246.251</name>
+      </properties>
+    </server>
+  </file>
+  <connected />
+  <favorites />
+  <recentlyUsed />
+</RDCMan>

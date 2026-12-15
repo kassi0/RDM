@@ -53,9 +53,9 @@ echo "==> Gerando instalador Windows (.exe) via NSIS..."
   -DSOURCE_EXE="$EXE_PATH" \
   -DSOURCE_ICON="$ROOT_DIR/packaging/assets/remote-access-manager.ico" \
   -DSOURCE_README="$ROOT_DIR/README.md" \
-  -DOUT_FILE="$ROOT_DIR/dist/RemoteAccessManager-0.2.0-Setup.exe" \
+  -DOUT_FILE="$ROOT_DIR/dist/RemoteAccessManager-0.2.2-Setup.exe" \
   "$ROOT_DIR/packaging/windows/installer.nsi"
 
 echo ""
 echo "==> Arquivos Windows gerados em $ROOT_DIR/dist:"
-ls -lh "$EXE_PATH" "$ROOT_DIR/dist/RemoteAccessManager-0.2.0-Setup.exe"
+ls -lh "$EXE_PATH" "$ROOT_DIR/dist/RemoteAccessManager-0.2.2-Setup.exe"

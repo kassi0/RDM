@@ -70,6 +70,23 @@ pub fn main_window_settings() -> iced::window::Settings {
     settings
 }
 
+pub fn detached_window_settings(width: f32, height: f32) -> iced::window::Settings {
+    #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
+    let mut settings = iced::window::Settings {
+        size: iced::Size::new(width.max(760.0), height.max(500.0)),
+        position: iced::window::Position::Default,
+        min_size: Some(iced::Size::new(640.0, 420.0)),
+        exit_on_close_request: false,
+        icon: window_icon(),
+        ..Default::default()
+    };
+    #[cfg(target_os = "linux")]
+    {
+        settings.platform_specific.application_id = APP_ID.to_string();
+    }
+    settings
+}
+
 #[cfg(test)]
 pub fn write_packaging_assets(assets_dir: &std::path::Path) -> anyhow::Result<()> {
     use image::codecs::ico::{IcoEncoder, IcoFrame};

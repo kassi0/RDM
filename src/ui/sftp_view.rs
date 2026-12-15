@@ -1,4 +1,4 @@
-use crate::app::{Message, SftpSessionState};
+use crate::app::{DetachedTab, Message, SftpSessionState};
 use crate::protocols::sftp::format_bytes;
 use crate::theme::{
     card_style, danger_button, ghost_button, input_style, palette, primary_button,
@@ -7,9 +7,25 @@ use crate::theme::{
 use iced::widget::{button, column, container, row, scrollable, text, text_input, Space};
 use iced::{Alignment, Element, Length};
 
-pub fn view_sftp_tab<'a>(session: &'a SftpSessionState, dark: bool) -> Element<'a, Message> {
+pub fn view_sftp_tab<'a>(
+    session: &'a SftpSessionState,
+    is_detached: bool,
+    dark: bool,
+) -> Element<'a, Message> {
     let p = palette(dark);
     let sid = session.id;
+
+    let detach_btn = if is_detached {
+        button(text("↙ Voltar p/ Aba").size(12))
+            .padding([5, 10])
+            .style(secondary_button(dark))
+            .on_press(Message::ReattachTab(DetachedTab::Sftp(sid)))
+    } else {
+        button(text("↗ Janela").size(12))
+            .padding([5, 10])
+            .style(secondary_button(dark))
+            .on_press(Message::DetachTab(DetachedTab::Sftp(sid)))
+    };
 
     let header = row![
         column![
@@ -21,6 +37,7 @@ pub fn view_sftp_tab<'a>(session: &'a SftpSessionState, dark: bool) -> Element<'
         .spacing(2),
         Space::new().width(Length::Fill),
         text(&session.status_text).size(12).color(p.text_muted),
+        detach_btn,
         button(text("Fechar").size(12))
             .padding([5, 10])
             .style(danger_button(dark))

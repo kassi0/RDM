@@ -1,4 +1,4 @@
-use crate::app::{Message, RdpSessionState, RdpStatus};
+use crate::app::{DetachedTab, Message, RdpSessionState, RdpStatus};
 use crate::protocols::rdp_client::RdpMouseButton;
 use crate::theme::{
     badge_style, card_style, danger_button, palette, primary_button, secondary_button,
@@ -10,9 +10,52 @@ use iced::widget::{button, column, container, row, text, Space};
 use iced::{Alignment, Color, Element, Length, Point, Rectangle, Renderer, Size, Theme};
 use uuid::Uuid;
 
+#[derive(Debug, Clone)]
+pub struct RdpFrameStrip {
+    pub y_offset: u16,
+    pub height: u16,
+    pub handle: iced::widget::image::Handle,
+}
+
+/// Divide um quadro RGBA em faixas horizontais abaixo de 2 MiB para que o `iced_wgpu`
+/// envie as texturas de forma síncrona em qualquer janela (principal ou destacada).
+pub fn split_rgba_into_strips(width: u16, height: u16, rgba: &[u8]) -> Vec<RdpFrameStrip> {
+    const MAX_STRIP_BYTES: usize = 1_500_000;
+
+    let w = usize::from(width);
+    let h = usize::from(height);
+    if w == 0 || h == 0 || rgba.len() != w * h * 4 {
+        return Vec::new();
+    }
+
+    let row_bytes = w * 4;
+    let max_rows = (MAX_STRIP_BYTES / row_bytes).clamp(1, h);
+    let mut strips = Vec::with_capacity(h.div_ceil(max_rows));
+
+    let mut y = 0usize;
+    while y < h {
+        let strip_h = (h - y).min(max_rows);
+        let start = y * row_bytes;
+        let end = (y + strip_h) * row_bytes;
+        let handle = iced::widget::image::Handle::from_rgba(
+            u32::from(width),
+            strip_h as u32,
+            rgba[start..end].to_vec(),
+        );
+        strips.push(RdpFrameStrip {
+            y_offset: y as u16,
+            height: strip_h as u16,
+            handle,
+        });
+        y += strip_h;
+    }
+    strips
+}
+
 pub fn view_rdp_tab<'a>(
     session: &'a RdpSessionState,
     focused: bool,
+    is_detached: bool,
     dark: bool,
 ) -> Element<'a, Message> {
     let p = palette(dark);
@@ -59,6 +102,18 @@ pub fn view_rdp_tab<'a>(
         );
     }
 
+    let detach_btn = if is_detached {
+        button(text("↙ Voltar p/ Aba").size(12))
+            .padding([5, 10])
+            .style(secondary_button(dark))
+            .on_press(Message::ReattachTab(DetachedTab::Rdp(session.id)))
+    } else {
+        button(text("↗ Janela").size(12))
+            .padding([5, 10])
+            .style(secondary_button(dark))
+            .on_press(Message::DetachTab(DetachedTab::Rdp(session.id)))
+    };
+
     toolbar = toolbar
         .push(
             button(text("Ctrl+Alt+Del").size(12))
@@ -90,6 +145,7 @@ pub fn view_rdp_tab<'a>(
                 .style(secondary_button(dark))
                 .on_press(Message::RdpOpenExternal(session.id)),
         )
+        .push(detach_btn)
         .push(
             button(text("Fechar").size(12))
                 .padding([5, 10])
@@ -97,7 +153,7 @@ pub fn view_rdp_tab<'a>(
                 .on_press(Message::CloseRdpTab(session.id)),
         );
 
-    let viewport: Element<'a, Message> = if session.frame_allocation.is_some() {
+    let viewport: Element<'a, Message> = if !session.frame_strips.is_empty() {
         let canvas = Canvas::new(RdpCanvas {
             session,
             session_id: session.id,
@@ -499,8 +555,18 @@ impl<'a> canvas::Program<Message> for RdpCanvas<'a> {
             self.session.desktop_height,
         );
 
-        if let Some(alloc) = &self.session.frame_allocation {
-            frame.draw_image(dest, Image::new(alloc.handle().clone()).snap(true));
+        let total_h = f32::from(self.session.desktop_height.max(1));
+        for strip in &self.session.frame_strips {
+            let y0 = dest.y + dest.height * (f32::from(strip.y_offset) / total_h);
+            let y1 = dest.y
+                + dest.height * (f32::from(strip.y_offset.saturating_add(strip.height)) / total_h);
+            let strip_rect = Rectangle {
+                x: dest.x,
+                y: y0,
+                width: dest.width,
+                height: (y1 - y0).max(1.0),
+            };
+            frame.draw_image(strip_rect, Image::new(strip.handle.clone()).snap(true));
         }
 
         if self.focused {
@@ -567,5 +633,23 @@ mod tests {
             map_physical_code_to_scancode(Code::IntlBackslash),
             Some((0x56, false))
         );
+    }
+
+    #[test]
+    fn split_rgba_into_strips_respects_sync_size_and_covers_full_height() {
+        for (w, h) in [(1280u16, 720u16), (1920u16, 1080u16), (2560u16, 1440u16)] {
+            let rgba = vec![0xAAu8; usize::from(w) * usize::from(h) * 4];
+            let strips = split_rgba_into_strips(w, h, &rgba);
+            assert!(!strips.is_empty());
+            let mut covered_y = 0u16;
+            for s in &strips {
+                assert_eq!(s.y_offset, covered_y);
+                assert!(s.height > 0);
+                let byte_len = usize::from(w) * usize::from(s.height) * 4;
+                assert!(byte_len < 2 * 1024 * 1024);
+                covered_y += s.height;
+            }
+            assert_eq!(covered_y, h);
+        }
     }
 }
