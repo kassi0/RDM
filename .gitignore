@@ -10,3 +10,4 @@ client_secret_*.json
 Thumbs.db
 /backup/
 target/
+*.rdp
