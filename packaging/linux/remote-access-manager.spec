@@ -2,7 +2,7 @@
 %define _build_id_links none
 
 Name:           remote-access-manager
-Version:        0.2.9
+Version:        0.2.10
 Release:        1%{?dist}
 Summary:        Gerenciador de conexões remotas (RDP, SSH, SFTP, VNC) em Rust com cofre criptografado e Google Drive
 License:        MIT
@@ -70,6 +70,9 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/README.md
 %{_datadir}/pixmaps/remote-access-manager.png
 
 %changelog
+* Mon Dec 28 2026 Remote Access Manager Maintainers <dev@localhost> - 0.2.10-1
+- Importação de arquivos .rdp do Windows (UTF-16LE/BE/UTF-8), seleção de múltiplos arquivos, detecção de senha DPAPI e metadados (gateway, shell alternativo, drives)
+
 * Mon Dec 28 2026 Remote Access Manager Maintainers <dev@localhost> - 0.2.9-1
 - Release de validação do fluxo completo de auto-update via GitHub Releases (v0.2.8 -> v0.2.9)
 

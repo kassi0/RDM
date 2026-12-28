@@ -17,6 +17,14 @@ pub struct ImportReport {
 }
 
 impl ImportReport {
+    pub fn merge(&mut self, other: &ImportReport) {
+        self.imported_connections += other.imported_connections;
+        self.skipped_duplicates += other.skipped_duplicates;
+        self.created_folders += other.created_folders;
+        self.skipped_unsupported += other.skipped_unsupported;
+        self.encrypted_passwords_count += other.encrypted_passwords_count;
+    }
+
     pub fn summary(&self) -> String {
         let mut parts = vec![format!(
             "Importado: {} conexões, {} pastas criadas",
@@ -57,6 +65,7 @@ pub fn import_from_path(vault: &mut Vault, path: &Path) -> Result<ImportReport> 
         .to_ascii_lowercase();
 
     match ext.as_str() {
+        "rdp" => import_rdp_file(vault, text, path.file_stem().and_then(|s| s.to_str())),
         "rdg" => import_rdg_xml(vault, text),
         "rdm" | "xml" => import_rdm_xml(vault, text),
         "json" => import_rdm_json(vault, text),
@@ -66,11 +75,172 @@ pub fn import_from_path(vault: &mut Vault, path: &Path) -> Result<ImportReport> 
                 import_rdm_xml(vault, text)
             } else if text.starts_with('{') || text.starts_with('[') {
                 import_rdm_json(vault, text)
+            } else if looks_like_rdp_file(text) {
+                import_rdp_file(vault, text, path.file_stem().and_then(|s| s.to_str()))
             } else {
                 import_rdm_csv(vault, text)
             }
         }
     }
+}
+
+fn looks_like_rdp_file(content: &str) -> bool {
+    let lower = content.to_ascii_lowercase();
+    lower.contains("full address:s:") || lower.contains("alternate full address:s:")
+}
+
+fn parse_rdp_port(raw: &str) -> Option<u16> {
+    let t = raw.trim();
+    if let Some(hex) = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
+        u16::from_str_radix(hex, 16).ok().filter(|&p| p > 0)
+    } else {
+        t.parse::<u16>().ok().filter(|&p| p > 0)
+    }
+}
+
+pub fn import_rdp_file(
+    vault: &mut Vault,
+    content: &str,
+    file_stem: Option<&str>,
+) -> Result<ImportReport> {
+    let mut fields: HashMap<String, String> = HashMap::new();
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with(';') {
+            continue;
+        }
+        let mut parts = trimmed.splitn(3, ':');
+        let Some(key_raw) = parts.next() else {
+            continue;
+        };
+        let Some(_kind) = parts.next() else {
+            continue;
+        };
+        let Some(val_raw) = parts.next() else {
+            continue;
+        };
+        let key = key_raw.trim().to_ascii_lowercase();
+        let val = val_raw.trim().to_string();
+        if !key.is_empty() {
+            fields.insert(key, val);
+        }
+    }
+
+    let raw_addr = fields
+        .get("full address")
+        .or_else(|| fields.get("alternate full address"))
+        .map(String::as_str)
+        .unwrap_or("")
+        .trim();
+
+    if raw_addr.is_empty() {
+        return Err(anyhow!(
+            "Arquivo .rdp não contém o campo 'full address' com o endereço do servidor."
+        ));
+    }
+
+    let explicit_port = fields.get("server port").and_then(|v| parse_rdp_port(v));
+    let (host, port) = split_host_and_port(raw_addr, explicit_port, Protocol::Rdp.default_port());
+    if host.is_empty() {
+        return Err(anyhow!(
+            "Endereço de servidor inválido no campo 'full address' do arquivo .rdp."
+        ));
+    }
+
+    let stem_clean = file_stem.map(str::trim).filter(|s| !s.is_empty());
+    let name = match stem_clean {
+        Some(stem) if !stem.eq_ignore_ascii_case("default") => stem.to_string(),
+        _ => host.clone(),
+    };
+
+    let mut username = fields.get("username").cloned().unwrap_or_default();
+    let mut domain = fields.get("domain").cloned().unwrap_or_default();
+    if domain.is_empty() {
+        if let Some((dom, usr)) = username.split_once('\\') {
+            domain = dom.trim().to_string();
+            username = usr.trim().to_string();
+        }
+    }
+
+    let mut report = ImportReport::default();
+    if fields
+        .get("password 51")
+        .is_some_and(|pw| !pw.trim().is_empty())
+    {
+        report.encrypted_passwords_count += 1;
+    }
+
+    let mut entry = ConnectionEntry::new(Protocol::Rdp, name, host);
+    entry.port = port;
+    entry.username = username;
+    entry.rdp.domain = domain;
+
+    if let Some(w) = fields
+        .get("desktopwidth")
+        .and_then(|v| v.trim().parse::<u32>().ok())
+        .filter(|&n| n > 0)
+    {
+        entry.rdp.width = w;
+    }
+    if let Some(h) = fields
+        .get("desktopheight")
+        .and_then(|v| v.trim().parse::<u32>().ok())
+        .filter(|&n| n > 0)
+    {
+        entry.rdp.height = h;
+    }
+    if let Some(mode) = fields
+        .get("screen mode id")
+        .and_then(|v| v.trim().parse::<u32>().ok())
+    {
+        if mode == 2 {
+            entry.rdp.fullscreen = true;
+        } else if mode == 1 {
+            entry.rdp.fullscreen = false;
+        }
+    }
+    if let Some(clip) = fields
+        .get("redirectclipboard")
+        .and_then(|v| v.trim().parse::<u32>().ok())
+    {
+        entry.rdp.clipboard = clip != 0;
+    }
+    if let Some(dyn_res) = fields
+        .get("dynamic resolution")
+        .and_then(|v| v.trim().parse::<u32>().ok())
+    {
+        entry.rdp.dynamic_resolution = dyn_res != 0;
+    }
+
+    let mut notes_parts = Vec::new();
+    if let Some(stem) = stem_clean {
+        notes_parts.push(format!("Importado de {stem}.rdp"));
+    }
+    if let Some(gw) = fields
+        .get("gatewayhostname")
+        .map(String::as_str)
+        .filter(|s| !s.trim().is_empty())
+    {
+        notes_parts.push(format!("Gateway: {}", gw.trim()));
+    }
+    if let Some(shell) = fields
+        .get("alternate shell")
+        .map(String::as_str)
+        .filter(|s| !s.trim().is_empty())
+    {
+        notes_parts.push(format!("Shell alternativo: {}", shell.trim()));
+    }
+    if let Some(drives) = fields
+        .get("drivestoredirect")
+        .map(String::as_str)
+        .filter(|s| !s.trim().is_empty())
+    {
+        notes_parts.push(format!("Drives redirecionados: {}", drives.trim()));
+    }
+    entry.notes = notes_parts.join(" | ");
+
+    insert_or_skip_duplicate(vault, entry, &mut report);
+    Ok(report)
 }
 
 fn decode_import_text(bytes: &[u8], path: &Path) -> Result<String> {
@@ -1405,5 +1575,73 @@ mod tests {
             .find(|c| c.name == "10.21.246.18 - DETRAN-DTRBGCON")
             .unwrap();
         assert_eq!(detran.host, "DETRAN-DTRBGCON");
+    }
+
+    #[test]
+    fn import_windows_rdp_file_fields_and_dpapi_password() {
+        let rdp = "\
+screen mode id:i:2
+desktopwidth:i:1600
+desktopheight:i:900
+full address:s:srv-app01.local
+server port:i:0x0D3E
+username:s:CONTOSO\\alice
+redirectclipboard:i:0
+dynamic resolution:i:0
+gatewayhostname:s:gw.contoso.com
+drivestoredirect:s:C:\\;
+password 51:b:01000000D08C9DDF
+";
+        let mut vault = Vault::new();
+        let report = import_rdp_file(&mut vault, rdp, Some("Servidor App 01")).unwrap();
+        assert_eq!(report.imported_connections, 1);
+        assert_eq!(report.encrypted_passwords_count, 1);
+        assert_eq!(report.skipped_duplicates, 0);
+
+        let entry = &vault.connections[0];
+        assert_eq!(entry.name, "Servidor App 01");
+        assert_eq!(entry.host, "srv-app01.local");
+        assert_eq!(entry.port, 3390);
+        assert_eq!(entry.username, "alice");
+        assert_eq!(entry.rdp.domain, "CONTOSO");
+        assert_eq!(entry.password, "");
+        assert_eq!(entry.rdp.width, 1600);
+        assert_eq!(entry.rdp.height, 900);
+        assert!(entry.rdp.fullscreen);
+        assert!(!entry.rdp.clipboard);
+        assert!(!entry.rdp.dynamic_resolution);
+        assert!(entry.notes.contains("gw.contoso.com"));
+        assert!(entry.notes.contains("C:\\;"));
+
+        let dup = import_rdp_file(&mut vault, rdp, Some("Servidor App 01")).unwrap();
+        assert_eq!(dup.imported_connections, 0);
+        assert_eq!(dup.skipped_duplicates, 1);
+
+        let default_named = import_rdp_file(&mut vault, rdp, Some("Default")).unwrap();
+        assert_eq!(default_named.imported_connections, 1);
+        assert_eq!(vault.connections.last().unwrap().name, "srv-app01.local");
+    }
+
+    #[test]
+    fn import_example_default_rdp() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("Default.rdp");
+        if !path.exists() {
+            return;
+        }
+        let mut vault = Vault::new();
+        let report = import_from_path(&mut vault, &path).unwrap();
+        assert_eq!(report.imported_connections, 1);
+        assert_eq!(report.created_folders, 0);
+
+        let entry = &vault.connections[0];
+        assert_eq!(entry.protocol, Protocol::Rdp);
+        assert_eq!(entry.name, "10.21.246.183");
+        assert_eq!(entry.host, "10.21.246.183");
+        assert_eq!(entry.port, 3389);
+        assert_eq!(entry.rdp.width, 1920);
+        assert_eq!(entry.rdp.height, 1080);
+        assert!(entry.rdp.fullscreen);
+        assert!(entry.rdp.clipboard);
+        assert!(entry.notes.contains(r"R:\;"));
     }
 }

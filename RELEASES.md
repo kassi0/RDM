@@ -4,6 +4,28 @@ Histórico oficial de versões do **Remote Access Manager** para **Linux** (`.rp
 
 ---
 
+## v0.2.10 — Importação de Arquivos `.rdp` do Windows
+
+### Novidades
+- **Importador nativo de arquivos `.rdp` (Microsoft Remote Desktop / Windows)**:
+  - Suporta arquivos `.rdp` em **UTF-16LE**, **UTF-16BE** e **UTF-8** (incluindo arquivos gerados diretamente pelo `mstsc.exe`, como `Default.rdp`).
+  - Extrai `full address` (ou `alternate full address`), `server port` (decimal ou hexadecimal), `username`/`domain` (incluindo formato `DOMINIO\usuario`), resolução (`desktopwidth`/`desktopheight`), tela cheia (`screen mode id`), área de transferência (`redirectclipboard`), resolução dinâmica e notas com metadados (`gatewayhostname`, `alternate shell`, `drivestoredirect`).
+  - Detecta e contabiliza senhas protegidas por DPAPI (`password 51:b:`), mantendo-as em branco por segurança.
+  - **Seleção de múltiplos arquivos** no diálogo de importação (`.rdp`, `.rdm`, `.rdg`, `.xml`, `.csv`, `.json`).
+
+### Instalação
+- **Fedora / RHEL (`.rpm`)**:
+  ```bash
+  sudo dnf install ./dist/remote-access-manager-0.2.10-1.*.rpm
+  ```
+- **Debian / Ubuntu (`.deb`)**:
+  ```bash
+  sudo apt install ./dist/remote-access-manager_0.2.10_amd64.deb
+  ```
+- **Windows**: Execute `RemoteAccessManager-0.2.10-Setup.exe` (instalador) ou `remote-access-manager.exe` (portátil).
+
+---
+
 ## v0.2.9 — Release de Validação do Auto-Update
 
 ### Novidades

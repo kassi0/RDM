@@ -2,7 +2,7 @@
 ; Requer compilacao previa: cargo build --release
 
 #define MyAppName "Remote Access Manager"
-#define MyAppVersion "0.2.9"
+#define MyAppVersion "0.2.10"
 #define MyAppPublisher "Remote Access Manager"
 #define MyAppExeName "remote-access-manager.exe"
 

@@ -633,7 +633,7 @@ pub enum Message {
     // RDM Import
     ImportScopeChanged(StorageScope),
     PickRdmImportFile,
-    RdmImportFilePicked(Option<PathBuf>),
+    RdmImportFilePicked(Vec<PathBuf>),
 
     // Auto-Update (GitHub Releases)
     SettingsAutoCheckUpdatesChanged(bool),
@@ -4392,23 +4392,28 @@ impl App {
             Message::PickRdmImportFile => Task::perform(
                 async {
                     rfd::AsyncFileDialog::new()
-                        .set_title("Importar conexões (RDM / RDCMan)")
+                        .set_title("Importar conexões (.rdm / .rdg / .rdp / .csv / .json)")
                         .add_filter(
-                            "RDM / RDCMan (.rdm, .rdg, .xml, .csv, .json)",
-                            &["rdm", "rdg", "xml", "csv", "json"],
+                            "Todos os suportados (.rdm, .rdg, .rdp, .xml, .csv, .json)",
+                            &["rdm", "rdg", "rdp", "xml", "csv", "json"],
                         )
+                        .add_filter("Windows RDP (.rdp)", &["rdp"])
                         .add_filter("RDCMan (.rdg)", &["rdg"])
-                        .add_filter("Devolutions RDM (.rdm, .xml, .csv, .json)", &["rdm", "xml", "csv", "json"])
-                        .pick_file()
+                        .add_filter(
+                            "Devolutions RDM (.rdm, .xml, .csv, .json)",
+                            &["rdm", "xml", "csv", "json"],
+                        )
+                        .pick_files()
                         .await
-                        .map(|h| h.path().to_path_buf())
+                        .map(|list| list.into_iter().map(|h| h.path().to_path_buf()).collect())
+                        .unwrap_or_default()
                 },
                 Message::RdmImportFilePicked,
             ),
-            Message::RdmImportFilePicked(path_opt) => {
-                let Some(path) = path_opt else {
+            Message::RdmImportFilePicked(paths) => {
+                if paths.is_empty() {
                     return Task::none();
-                };
+                }
                 let target_scope = if self.import_scope == StorageScope::Drive
                     && self.drive_vault.is_some()
                 {
@@ -4419,19 +4424,40 @@ impl App {
                 let Some(v) = self.vault_mut(target_scope) else {
                     return Task::none();
                 };
-                match crate::import::rdm::import_from_path(v, &path) {
-                    Ok(report) => {
-                        self.set_status(
-                            format!("[{}] {}", target_scope.short_badge(), report.summary()),
-                            false,
-                        );
-                        if report.imported_connections > 0 || report.created_folders > 0 {
-                            return self.save_scope_async(target_scope);
+                let mut total = crate::import::rdm::ImportReport::default();
+                let mut errors: Vec<String> = Vec::new();
+                for path in &paths {
+                    match crate::import::rdm::import_from_path(v, path) {
+                        Ok(report) => total.merge(&report),
+                        Err(e) => {
+                            let fname = path
+                                .file_name()
+                                .and_then(|n| n.to_str())
+                                .unwrap_or("arquivo");
+                            errors.push(format!("{fname}: {e}"));
                         }
                     }
-                    Err(e) => {
-                        self.set_status(format!("Erro ao importar RDM: {e}"), true);
-                    }
+                }
+                if errors.is_empty() {
+                    self.set_status(
+                        format!("[{}] {}", target_scope.short_badge(), total.summary()),
+                        false,
+                    );
+                } else if total.imported_connections > 0 || total.created_folders > 0 {
+                    self.set_status(
+                        format!(
+                            "[{}] {} • Erros: {}",
+                            target_scope.short_badge(),
+                            total.summary(),
+                            errors.join(" | ")
+                        ),
+                        true,
+                    );
+                } else {
+                    self.set_status(format!("Erro ao importar: {}", errors.join(" | ")), true);
+                }
+                if total.imported_connections > 0 || total.created_folders > 0 {
+                    return self.save_scope_async(target_scope);
                 }
                 Task::none()
             }

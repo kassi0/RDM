@@ -67,10 +67,10 @@ Para gerar o `.rpm` em `dist/`:
 Para instalar o `.rpm` gerado no Fedora (instalando automaticamente `freerdp`, `tigervnc` e bibliotecas gráficas necessárias):
 
 ```bash
-sudo dnf install ./dist/remote-access-manager-0.2.9-1.*.rpm
+sudo dnf install ./dist/remote-access-manager-0.2.10-1.*.rpm
 ```
 
-### 2. Executável `.exe` e Instalador para Windows (`RemoteAccessManager-0.2.9-Setup.exe`)
+### 2. Executável `.exe` e Instalador para Windows (`RemoteAccessManager-0.2.10-Setup.exe`)
 
 **Opção A — Gerar direto pelo Fedora (cross-compile + NSIS):**
 
@@ -86,7 +86,7 @@ winget install NSIS.NSIS
 .\packaging\windows\build-windows.ps1
 ```
 
-Os arquivos finais serão gerados em `dist\remote-access-manager.exe` e `dist\RemoteAccessManager-0.2.9-Setup.exe`.
+Os arquivos finais serão gerados em `dist\remote-access-manager.exe` e `dist\RemoteAccessManager-0.2.10-Setup.exe`.
 
 Consulte também o histórico de alterações completo em [RELEASES.md](RELEASES.md).
 
@@ -112,10 +112,11 @@ Para que o aplicativo conecte à sua conta Google e salve o cofre criptografado 
 
 ---
 
-## Importar do Devolutions RDM ou Microsoft RDCMan (`.rdm` / `.rdg` / `.csv` / `.json`)
+## Importar do Devolutions RDM, Microsoft RDCMan ou Windows RDP (`.rdm` / `.rdg` / `.rdp` / `.csv` / `.json`)
 
-Você pode migrar suas sessões pelo botão **Importar** na barra lateral ou em **Configurações → Importar arquivo (.rdm / .rdg)...**:
+Você pode migrar suas sessões pelo botão **Importar** na barra lateral ou em **Configurações → Importar arquivo(s) (.rdm / .rdg / .rdp)...**:
 
+- **`.rdp` (Conexão de Área de Trabalho Remota do Windows)**: importa um ou vários arquivos `.rdp` (UTF-16LE/BE ou UTF-8), lendo `full address`, `server port` (decimal ou hexadecimal), `username`/`domain`, resolução (`desktopwidth`/`desktopheight`), tela cheia (`screen mode id`), área de transferência (`redirectclipboard`), resolução dinâmica e metadados (`gatewayhostname`, `alternate shell`, `drivestoredirect`). Senhas protegidas pelo DPAPI do Windows (`password 51:b:`) são contabilizadas no resumo e mantidas vazias por segurança.
 - **`.rdm` / `.xml` (Devolutions RDM)**: importa a árvore completa de pastas (`Group`), subconexões e entradas **RDP**, **SSH**, **SFTP** e **VNC** (exporte sem criptografia Master Key). Como o Devolutions protege senhas dentro de `<SafePassword>`, essas entradas são importadas sem a senha.
 - **`.rdg` (Microsoft Remote Desktop Connection Manager / RDCMan)**: importa grupos (`<file>` / `<group>`), servidores RDP (`<server>`), perfis e herança de credenciais (`<credentialsProfiles>` / `<logonCredentials>`), portas, resolução e redirecionamento de área de transferência. Senhas em texto claro (`storeAsClearText="True"`) são importadas; senhas criptografadas pelo DPAPI do Windows são contabilizadas no resumo e mantidas vazias por segurança.
 - **`.csv` / `.json`**: para trazer **também as senhas**, no Devolutions RDM vá em **File → Export → Export All Entries (.csv ou .json)** marcando **Include credentials**, e importe o arquivo gerado no Remote Access Manager.
