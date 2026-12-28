@@ -3,13 +3,29 @@ use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use std::sync::Mutex;
+
 const ALERT_TITLE: &str = "Remote Access Manager";
 const ALERT_MESSAGE: &str = "Já existe uma instância do Remote Access Manager em execução.\n\nVerifique a bandeja do sistema (Systray) ou a barra de tarefas.";
+
+static ACTIVE_GUARD: Mutex<Option<SingleInstanceGuard>> = Mutex::new(None);
 
 /// Mantém uma trava exclusiva do sistema operacional enquanto a instância
 /// principal estiver ativa (incluindo minimizada no Systray).
 pub struct SingleInstanceGuard {
     _file: File,
+}
+
+pub fn hold_global(guard: SingleInstanceGuard) {
+    if let Ok(mut slot) = ACTIVE_GUARD.lock() {
+        *slot = Some(guard);
+    }
+}
+
+pub fn release_global() {
+    if let Ok(mut slot) = ACTIVE_GUARD.lock() {
+        let _ = slot.take();
+    }
 }
 
 pub fn lock_file_path() -> PathBuf {

@@ -635,6 +635,16 @@ pub enum Message {
     PickRdmImportFile,
     RdmImportFilePicked(Option<PathBuf>),
 
+    // Auto-Update (GitHub Releases)
+    SettingsAutoCheckUpdatesChanged(bool),
+    CheckForUpdatesManual,
+    UpdateCheckFinished(bool, Result<crate::updater::CheckOutcome, String>),
+    StartUpdateInstall,
+    UpdateApplyFinished(Result<crate::updater::ApplyOutcome, String>),
+    DismissUpdateBanner,
+    IgnoreAvailableUpdateVersion,
+    OpenUpdateReleasePage,
+
     // Global Keyboard
     KeyboardEvent(iced::window::Id, iced::keyboard::Event),
     ClearStatus,
@@ -711,6 +721,13 @@ pub struct App {
     pub pending_exit_after_sync: bool,
     pub background_image: Option<iced::widget::image::Handle>,
 
+    // Auto-Update (GitHub Releases)
+    pub available_update: Option<crate::updater::UpdateInfo>,
+    pub update_banner_dismissed: bool,
+    pub update_checking: bool,
+    pub update_applying: bool,
+    pub update_last_note: String,
+
     // Settings password change
     pub change_pw_current: String,
     pub change_pw_new: String,
@@ -751,6 +768,7 @@ impl App {
             .and_then(|p| VaultEnvelope::load_from_path(p).ok());
 
         let has_google = config.google_tokens.is_some();
+        let auto_check_updates = config.auto_check_updates;
         let tray_available = crate::tray::set_tray_enabled(config.systray_enabled);
         let background_image = if !config.background_image_path.trim().is_empty() {
             load_background_image_handle(&config.background_image_path).ok()
@@ -831,6 +849,19 @@ impl App {
             close_prompt: None,
             pending_exit_after_sync: false,
             background_image,
+            available_update: None,
+            update_banner_dismissed: false,
+            update_checking: false,
+            update_applying: false,
+            update_last_note: format!(
+                "Versão atual: v{}. Verificação automática {}.",
+                env!("CARGO_PKG_VERSION"),
+                if auto_check_updates {
+                    "ativada"
+                } else {
+                    "desativada"
+                }
+            ),
             change_pw_current: String::new(),
             change_pw_new: String::new(),
             change_pw_confirm: String::new(),
@@ -850,6 +881,18 @@ impl App {
                         .map_err(|e| e.to_string())
                 },
                 Message::RemoteVaultChecked,
+            ));
+        }
+
+        if app.config.auto_check_updates {
+            app.update_checking = true;
+            init_tasks.push(Task::perform(
+                async {
+                    crate::updater::check_for_updates(env!("CARGO_PKG_VERSION"))
+                        .await
+                        .map_err(|e| e.to_string())
+                },
+                |res| Message::UpdateCheckFinished(false, res),
             ));
         }
 
@@ -3912,6 +3955,149 @@ impl App {
                 }
                 sync_task
             }
+            Message::SettingsAutoCheckUpdatesChanged(v) => {
+                self.config.auto_check_updates = v;
+                let _ = self.config.save();
+                self.update_last_note = if v {
+                    "Verificação automática de atualizações ativada.".to_string()
+                } else {
+                    "Verificação automática de atualizações desativada.".to_string()
+                };
+                Task::none()
+            }
+            Message::CheckForUpdatesManual => {
+                if self.update_checking {
+                    return Task::none();
+                }
+                self.update_checking = true;
+                self.update_last_note = "Verificando atualizações no GitHub...".to_string();
+                Task::perform(
+                    async {
+                        crate::updater::check_for_updates(env!("CARGO_PKG_VERSION"))
+                            .await
+                            .map_err(|e| e.to_string())
+                    },
+                    |res| Message::UpdateCheckFinished(true, res),
+                )
+            }
+            Message::UpdateCheckFinished(manual, res) => {
+                self.update_checking = false;
+                match res {
+                    Ok(crate::updater::CheckOutcome::Available(info)) => {
+                        let ver = info.version.clone();
+                        let should_show =
+                            manual || ver != self.config.ignored_update_version;
+                        self.available_update = Some(info);
+                        if should_show {
+                            self.update_banner_dismissed = false;
+                        }
+                        self.update_last_note =
+                            format!("Nova versão v{ver} disponível no GitHub!");
+                        if manual {
+                            self.set_status(
+                                format!("Nova versão v{ver} disponível para atualização!"),
+                                false,
+                            );
+                        }
+                    }
+                    Ok(crate::updater::CheckOutcome::UpToDate { current, .. }) => {
+                        self.available_update = None;
+                        self.update_last_note =
+                            format!("Você já está na versão mais recente (v{current}).");
+                        if manual {
+                            self.set_status(self.update_last_note.clone(), false);
+                        }
+                    }
+                    Ok(crate::updater::CheckOutcome::NoReleasesYet) => {
+                        self.available_update = None;
+                        self.update_last_note =
+                            "Nenhuma release publicada no GitHub ainda.".to_string();
+                        if manual {
+                            self.set_status(self.update_last_note.clone(), false);
+                        }
+                    }
+                    Err(err) => {
+                        if manual {
+                            self.update_last_note =
+                                format!("Erro ao verificar atualizações: {err}");
+                            self.set_status(self.update_last_note.clone(), true);
+                        } else {
+                            tracing::debug!("Falha silenciosa ao verificar atualizações: {err}");
+                        }
+                    }
+                }
+                Task::none()
+            }
+            Message::StartUpdateInstall => {
+                if self.update_applying {
+                    return Task::none();
+                }
+                if let Some(info) = self.available_update.clone() {
+                    self.update_applying = true;
+                    let ver = info.version.clone();
+                    self.update_last_note =
+                        format!("Baixando e verificando atualização v{ver}...");
+                    self.set_status(self.update_last_note.clone(), false);
+                    return Task::perform(
+                        async move {
+                            crate::updater::download_and_apply_update(info)
+                                .await
+                                .map_err(|e| e.to_string())
+                        },
+                        Message::UpdateApplyFinished,
+                    );
+                }
+                Task::none()
+            }
+            Message::UpdateApplyFinished(res) => {
+                self.update_applying = false;
+                match res {
+                    Ok(crate::updater::ApplyOutcome::RestartAndExit) => {
+                        let _ = crate::tray::set_tray_enabled(false);
+                        return iced::exit();
+                    }
+                    Ok(crate::updater::ApplyOutcome::InstalledWithManualRestart(msg)) => {
+                        self.update_last_note = msg.clone();
+                        self.set_status(msg, false);
+                    }
+                    Ok(crate::updater::ApplyOutcome::OpenBrowserFallback(url)) => {
+                        let _ = open::that(&url);
+                        self.set_status(
+                            "Abrindo página da release no navegador para download manual.",
+                            false,
+                        );
+                    }
+                    Err(err) => {
+                        self.update_last_note = format!("Falha ao atualizar: {err}");
+                        self.set_status(self.update_last_note.clone(), true);
+                    }
+                }
+                Task::none()
+            }
+            Message::DismissUpdateBanner => {
+                self.update_banner_dismissed = true;
+                Task::none()
+            }
+            Message::IgnoreAvailableUpdateVersion => {
+                if let Some(info) = &self.available_update {
+                    self.config.ignored_update_version = info.version.clone();
+                    let _ = self.config.save();
+                }
+                self.update_banner_dismissed = true;
+                self.set_status("Versão ignorada para avisos automáticos.", false);
+                Task::none()
+            }
+            Message::OpenUpdateReleasePage => {
+                let url = self
+                    .available_update
+                    .as_ref()
+                    .map(|u| u.release_url.as_str())
+                    .unwrap_or(crate::updater::RELEASES_PAGE_URL);
+                if let Err(err) = open::that(url) {
+                    self.set_status(format!("Não foi possível abrir o navegador: {err}"), true);
+                }
+                Task::none()
+            }
             Message::MinimizeToTrayNow => self.minimize_to_tray(),
             Message::WindowOpened(id) => {
                 if !self.detached_windows.contains_key(&id)
@@ -4645,19 +4831,79 @@ impl App {
                     }
                 };
 
-                column![
-                    tab_bar::view_tab_bar(self),
-                    row![
-                        sidebar::view_sidebar(self),
-                        container(content)
-                            .width(Length::Fill)
-                            .height(Length::Fill)
-                            .style(main_bg(dark)),
-                    ]
-                    .height(Length::Fill),
-                ]
-                .height(Length::Fill)
-                .into()
+                let mut ws_col = column![tab_bar::view_tab_bar(self)];
+
+                if let Some(upd) = &self.available_update {
+                    if !self.update_banner_dismissed
+                        && upd.version != self.config.ignored_update_version
+                    {
+                        let banner_text = if self.update_applying {
+                            format!(
+                                "Baixando e instalando atualização v{}...",
+                                upd.version
+                            )
+                        } else {
+                            format!(
+                                "Nova versão v{} disponível no GitHub!",
+                                upd.version
+                            )
+                        };
+                        let mut banner_row = row![
+                            text(banner_text).size(12).color(p.text_primary),
+                            Space::new().width(Length::Fill),
+                        ]
+                        .spacing(8)
+                        .align_y(Alignment::Center);
+
+                        if !self.update_applying {
+                            let apply_label = if upd.asset.is_some() {
+                                "Atualizar Agora"
+                            } else {
+                                "Baixar Manualmente"
+                            };
+                            banner_row = banner_row
+                                .push(
+                                    button(text(apply_label).size(11))
+                                        .padding([4, 10])
+                                        .style(primary_button(dark))
+                                        .on_press(Message::StartUpdateInstall),
+                                )
+                                .push(
+                                    button(text("Ver no GitHub ↗").size(11))
+                                        .padding([4, 10])
+                                        .style(secondary_button(dark))
+                                        .on_press(Message::OpenUpdateReleasePage),
+                                )
+                                .push(
+                                    button(text("Depois").size(11))
+                                        .padding([4, 10])
+                                        .style(secondary_button(dark))
+                                        .on_press(Message::DismissUpdateBanner),
+                                );
+                        }
+
+                        ws_col = ws_col.push(
+                            container(banner_row)
+                                .padding([6, 14])
+                                .width(Length::Fill)
+                                .style(crate::theme::badge_style(p.accent)),
+                        );
+                    }
+                }
+
+                ws_col
+                    .push(
+                        row![
+                            sidebar::view_sidebar(self),
+                            container(content)
+                                .width(Length::Fill)
+                                .height(Length::Fill)
+                                .style(main_bg(dark)),
+                        ]
+                        .height(Length::Fill),
+                    )
+                    .height(Length::Fill)
+                    .into()
             }
         };
 

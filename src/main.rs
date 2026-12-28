@@ -12,6 +12,7 @@ mod single_instance;
 mod theme;
 mod tray;
 mod ui;
+mod updater;
 
 use app::App;
 
@@ -23,8 +24,10 @@ fn main() -> iced::Result {
         )
         .init();
 
-    let _instance_guard = match single_instance::acquire() {
-        Ok(Some(guard)) => Some(guard),
+    updater::cleanup_stale_files();
+
+    match single_instance::acquire() {
+        Ok(Some(guard)) => single_instance::hold_global(guard),
         Ok(None) => {
             tracing::warn!("Já existe uma instância do Remote Access Manager em execução.");
             single_instance::notify_already_running();
@@ -32,13 +35,15 @@ fn main() -> iced::Result {
         }
         Err(err) => {
             tracing::warn!("Falha ao inicializar trava de instância única: {err}");
-            None
         }
-    };
+    }
 
-    iced::daemon(App::boot, App::update, App::view_window)
+    let result = iced::daemon(App::boot, App::update, App::view_window)
         .title(App::window_title)
         .theme(App::window_theme)
         .subscription(App::subscription)
-        .run()
+        .run();
+
+    single_instance::release_global();
+    result
 }

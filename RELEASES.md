@@ -4,6 +4,31 @@ Histórico oficial de versões do **Remote Access Manager** para **Linux** (`.rp
 
 ---
 
+## v0.2.7 — Auto-Update via GitHub Releases
+
+### Novidades
+- **Auto-Update integrado ao GitHub Releases (`github.com/kassi0/RDM/releases`)**:
+  - Verificação automática e silenciosa ao iniciar (configurável) + botão **Verificar Atualizações Agora** em **Configurações → Atualizações Automáticas**.
+  - Banner discreto no topo da área de trabalho quando há nova versão disponível (com ações **Atualizar Agora**, **Ver no GitHub ↗** e **Depois**), além da opção de **Ignorar esta versão**.
+  - Verificação de integridade **SHA-256** automática quando `SHA256SUMS.txt` está anexado à release, exigindo **HTTPS**.
+  - **Linux**: download e instalação guiada via `pkexec` (`dnf install -y` / `rpm -Uvh` para `.rpm`, `apt-get install -y` / `dpkg -i` para `.deb`), liberando a trava de instância única e reiniciando o aplicativo automaticamente.
+  - **Windows**: suporte tanto ao instalador NSIS (`Setup.exe /S` com elevação UAC, espera de encerramento e relançamento automático) quanto ao executável portátil (`remote-access-manager.exe` com substituição segura e limpeza de `.old`).
+- **Automação de Releases no GitHub Actions**:
+  - O workflow `.github/workflows/release.yml` agora compila `.rpm`, `.deb`, `.exe` e `Setup.exe`, gera `SHA256SUMS.txt` e publica automaticamente a GitHub Release ao enviar uma tag (`v0.2.7` ou `0.2.7`).
+
+### Instalação
+- **Fedora / RHEL (`.rpm`)**:
+  ```bash
+  sudo dnf install ./dist/remote-access-manager-0.2.7-1.*.rpm
+  ```
+- **Debian / Ubuntu (`.deb`)**:
+  ```bash
+  sudo apt install ./dist/remote-access-manager_0.2.7_amd64.deb
+  ```
+- **Windows**: Execute `RemoteAccessManager-0.2.7-Setup.exe` (instalador) ou `remote-access-manager.exe` (portátil).
+
+---
+
 ## v0.2.6 — Ajuda Google OAuth na Interface & Credenciais OAuth Atualizadas
 
 ### Novidades

@@ -3,7 +3,7 @@
 
 !define APP_NAME "Remote Access Manager"
 !define APP_EXE "remote-access-manager.exe"
-!define APP_VERSION "0.2.6"
+!define APP_VERSION "0.2.7"
 !define APP_PUBLISHER "Remote Access Manager"
 !define UNINSTALL_REG_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\RemoteAccessManager"
 
@@ -55,6 +55,11 @@ Section "Remote Access Manager" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
 
+  ; Durante auto-update silencioso, aguarda o encerramento do processo anterior
+  ${If} ${Silent}
+    Sleep 1500
+  ${EndIf}
+
   File "${SOURCE_EXE}"
   File "${SOURCE_ICON}"
   File "${SOURCE_README}"
@@ -77,6 +82,11 @@ Section "Remote Access Manager" SecMain
   WriteRegStr HKLM "${UNINSTALL_REG_KEY}" "DisplayIcon" "$INSTDIR\remote-access-manager.ico"
   WriteRegDWORD HKLM "${UNINSTALL_REG_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINSTALL_REG_KEY}" "NoRepair" 1
+
+  ; Relança automaticamente após auto-update silencioso
+  ${If} ${Silent}
+    Exec "$INSTDIR\${APP_EXE}"
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"

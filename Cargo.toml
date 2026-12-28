@@ -1,6 +1,6 @@
 [package]
 name = "rust-rdm"
-version = "0.2.6"
+version = "0.2.7"
 edition = "2021"
 description = "Remote Access Manager — Cross-platform manager in Rust (RDP, SSH, VNC, SFTP) with separate Local vault and encrypted Google Drive sync"
 license = "MIT"

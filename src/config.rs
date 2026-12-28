@@ -26,6 +26,10 @@ pub struct GoogleTokens {
     pub display_name: Option<String>,
 }
 
+fn default_true_cfg() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppConfig {
@@ -45,6 +49,9 @@ pub struct AppConfig {
     pub custom_rdp_binary: String,
     pub custom_vnc_binary: String,
     pub last_sync_at: Option<DateTime<Utc>>,
+    #[serde(default = "default_true_cfg")]
+    pub auto_check_updates: bool,
+    pub ignored_update_version: String,
 }
 
 impl Default for AppConfig {
@@ -65,6 +72,8 @@ impl Default for AppConfig {
             custom_rdp_binary: String::new(),
             custom_vnc_binary: String::new(),
             last_sync_at: None,
+            auto_check_updates: true,
+            ignored_update_version: String::new(),
         }
     }
 }

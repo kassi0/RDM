@@ -1,10 +1,14 @@
-name: Release Packages (Fedora RPM & Windows Installer)
+name: Release Packages (Fedora RPM, Debian DEB & Windows Installer)
 
 on:
   workflow_dispatch:
   push:
     tags:
       - "v*"
+      - "[0-9]*.[0-9]*.[0-9]*"
+
+permissions:
+  contents: write
 
 jobs:
   build-fedora-rpm:
@@ -29,6 +33,28 @@ jobs:
           name: fedora-rpm
           path: dist/*.rpm
 
+  build-debian-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Instalar dependências de build Debian/Ubuntu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config \
+            libwayland-dev libxkbcommon-dev libfontconfig1-dev libfreetype6-dev \
+            libx11-dev libxcursor-dev libxi-dev libegl1-mesa-dev \
+            libvulkan-dev desktop-file-utils
+      - name: Construir pacote .deb
+        env:
+          RUSTRDM_GOOGLE_CLIENT_ID: ${{ secrets.RUSTRDM_GOOGLE_CLIENT_ID }}
+          RUSTRDM_GOOGLE_CLIENT_SECRET: ${{ secrets.RUSTRDM_GOOGLE_CLIENT_SECRET }}
+        run: bash packaging/linux/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debian-deb
+          path: dist/*.deb
+
   build-windows-installer:
     runs-on: windows-latest
     steps:
@@ -50,3 +76,24 @@ jobs:
           path: |
             dist/remote-access-manager.exe
             dist/RemoteAccessManager-*-Setup.exe
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [build-fedora-rpm, build-debian-deb, build-windows-installer]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar artefatos gerados
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Gerar SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publicar GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true

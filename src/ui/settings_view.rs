@@ -547,8 +547,136 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
     .width(Length::Fill)
     .style(card_style(dark));
 
+    let mut updates_col = column![
+        row![
+            text("Atualizações Automáticas — GitHub Releases")
+                .size(16)
+                .color(p.text_primary),
+            Space::new().width(Length::Fill),
+            container(text(format!("v{}", env!("CARGO_PKG_VERSION"))).size(11))
+                .padding([3, 8])
+                .style(badge_style(p.accent)),
+        ]
+        .align_y(Alignment::Center),
+        text(format!(
+            "Repositório oficial: https://github.com/{}/releases",
+            crate::updater::DEFAULT_GITHUB_REPO
+        ))
+        .size(12)
+        .color(p.text_muted),
+        checkbox(app.config.auto_check_updates)
+            .label("Verificar atualizações automaticamente ao iniciar")
+            .on_toggle(Message::SettingsAutoCheckUpdatesChanged),
+        text(&app.update_last_note).size(12).color(p.text_muted),
+    ]
+    .spacing(10);
+
+    if let Some(upd) = &app.available_update {
+        let asset_summary = match &upd.asset {
+            Some(asset) => format!(
+                "Pacote detectado: {} — {} ({})",
+                asset.kind.label(),
+                asset.name,
+                crate::updater::format_bytes(asset.size)
+            ),
+            None => "Nenhum pacote compatível anexado a esta release. Use o download manual."
+                .to_string(),
+        };
+
+        let mut upd_header = row![
+            text(format!("Nova versão disponível: v{}", upd.version))
+                .size(13)
+                .color(p.text_primary),
+            Space::new().width(Length::Fill),
+        ]
+        .spacing(8)
+        .align_y(Alignment::Center);
+
+        if upd.expected_sha256.is_some() {
+            upd_header = upd_header.push(
+                container(text("SHA-256 verificado").size(10))
+                    .padding([2, 6])
+                    .style(badge_style(p.success)),
+            );
+        }
+
+        let mut inner_col = column![upd_header, text(asset_summary).size(12).color(p.text_muted)]
+            .spacing(6);
+
+        if !upd.notes.trim().is_empty() {
+            let preview: String = upd.notes.chars().take(420).collect();
+            let display_notes = if upd.notes.chars().count() > 420 {
+                format!("{preview}...")
+            } else {
+                preview
+            };
+            inner_col = inner_col.push(text(display_notes).size(11).color(p.text_muted));
+        }
+
+        let mut action_row = row![].spacing(8).align_y(Alignment::Center);
+        let install_label = if app.update_applying {
+            "Baixando e instalando...".to_string()
+        } else if upd.asset.is_some() {
+            format!("Baixar e Instalar v{}", upd.version)
+        } else {
+            "Baixar Manualmente ↗".to_string()
+        };
+        let mut install_btn = button(text(install_label).size(12))
+            .padding([7, 14])
+            .style(primary_button(dark));
+        if !app.update_applying {
+            install_btn = install_btn.on_press(Message::StartUpdateInstall);
+        }
+        action_row = action_row.push(install_btn).push(
+            button(text("Ignorar esta versão").size(12))
+                .padding([7, 12])
+                .style(secondary_button(dark))
+                .on_press(Message::IgnoreAvailableUpdateVersion),
+        );
+        inner_col = inner_col.push(action_row);
+
+        updates_col = updates_col.push(
+            container(inner_col)
+                .padding(12)
+                .width(Length::Fill)
+                .style(card_style(dark)),
+        );
+    }
+
+    let mut check_btn = button(
+        text(if app.update_checking {
+            "Verificando..."
+        } else {
+            "Verificar Atualizações Agora"
+        })
+        .size(12),
+    )
+    .padding([8, 14])
+    .style(primary_button(dark));
+    if !app.update_checking && !app.update_applying {
+        check_btn = check_btn.on_press(Message::CheckForUpdatesManual);
+    }
+
+    updates_col = updates_col.push(
+        row![
+            check_btn,
+            button(text("Abrir Releases no GitHub ↗").size(12))
+                .padding([8, 14])
+                .style(secondary_button(dark))
+                .on_press(Message::OpenUpdateReleasePage),
+        ]
+        .spacing(8)
+        .align_y(Alignment::Center),
+    );
+
+    let updates_card = container(updates_col)
+        .padding(16)
+        .width(Length::Fill)
+        .style(card_style(dark));
+
     let body = column![
         google_account_card,
+        updates_card,
         appearance_card,
         systray_card,
         import_card,

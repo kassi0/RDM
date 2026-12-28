@@ -25,11 +25,11 @@ if ($Makensis) {
         "-DSOURCE_EXE=$ExeDest" `
         "-DSOURCE_ICON=$(Join-Path $RootDir 'packaging\assets\remote-access-manager.ico')" `
         "-DSOURCE_README=$(Join-Path $RootDir 'README.md')" `
-        "-DOUT_FILE=$(Join-Path $DistDir 'RemoteAccessManager-0.2.6-Setup.exe')" `
+        "-DOUT_FILE=$(Join-Path $DistDir 'RemoteAccessManager-0.2.7-Setup.exe')" `
         (Join-Path $RootDir "packaging\windows\installer.nsi")
 } elseif ($Iscc) {
     Write-Host "==> Gerando instalador via Inno Setup..."
     & $Iscc.Source (Join-Path $RootDir "packaging\windows\installer.iss")
 } else {
-    Write-Warning "NSIS (makensis) ou Inno Setup (ISCC.exe) nao encontrado. Instale um deles (ex: winget install NSIS.NSIS) para gerar RemoteAccessManager-0.2.6-Setup.exe."
+    Write-Warning "NSIS (makensis) ou Inno Setup (ISCC.exe) nao encontrado. Instale um deles (ex: winget install NSIS.NSIS) para gerar RemoteAccessManager-0.2.7-Setup.exe."
 }
