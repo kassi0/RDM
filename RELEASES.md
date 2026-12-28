@@ -4,6 +4,25 @@ Histórico oficial de versões do **Remote Access Manager** para **Linux** (`.rp
 
 ---
 
+## v0.2.9 — Release de Validação do Auto-Update
+
+### Novidades
+- Release de validação do fluxo completo de **Auto-Update** via GitHub Releases (`v0.2.8` → `v0.2.9`):
+  - Detecção automática de nova versão, verificação de integridade **SHA-256**, download e instalação guiada (Linux `pkexec` `.rpm`/`.deb` e Windows NSIS silencioso/portátil) com reinício automático.
+
+### Instalação
+- **Fedora / RHEL (`.rpm`)**:
+  ```bash
+  sudo dnf install ./dist/remote-access-manager-0.2.9-1.*.rpm
+  ```
+- **Debian / Ubuntu (`.deb`)**:
+  ```bash
+  sudo apt install ./dist/remote-access-manager_0.2.9_amd64.deb
+  ```
+- **Windows**: Execute `RemoteAccessManager-0.2.9-Setup.exe` (instalador) ou `remote-access-manager.exe` (portátil).
+
+---
+
 ## v0.2.8 — Suporte a Certificados TLS do Sistema no Auto-Update
 
 ### Correções e Melhorias
