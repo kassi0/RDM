@@ -4,6 +4,29 @@ Histórico oficial de versões do **Remote Access Manager** para **Linux** (`.rp
 
 ---
 
+## v0.2.8 — Suporte a Certificados TLS do Sistema no Auto-Update
+
+### Correções e Melhorias
+- **Compatibilidade com firewalls/proxies SSL corporativos (ex.: Fortinet / FortiGate)**:
+  - Habilitado `rustls-tls-native-roots` junto com `rustls-tls-webpki-roots` no cliente HTTP (`reqwest`), permitindo que o auto-update e a sincronização com o Google Drive confiem tanto nos certificados raiz do sistema operacional (Linux e Windows) quanto nos certificados Mozilla embutidos.
+- **Diagnóstico de erro aprimorado**:
+  - A verificação e aplicação de atualizações agora exibem a cadeia completa da causa do erro (`{e:#}`) caso ocorra alguma falha de rede ou TLS.
+- **Contraste na barra de status**:
+  - Mensagens de erro com imagem de plano de fundo ativa agora utilizam texto branco de alto contraste sobre o fundo vermelho.
+
+### Instalação
+- **Fedora / RHEL (`.rpm`)**:
+  ```bash
+  sudo dnf install ./dist/remote-access-manager-0.2.8-1.*.rpm
+  ```
+- **Debian / Ubuntu (`.deb`)**:
+  ```bash
+  sudo apt install ./dist/remote-access-manager_0.2.8_amd64.deb
+  ```
+- **Windows**: Execute `RemoteAccessManager-0.2.8-Setup.exe` (instalador) ou `remote-access-manager.exe` (portátil).
+
+---
+
 ## v0.2.7 — Auto-Update via GitHub Releases
 
 ### Novidades

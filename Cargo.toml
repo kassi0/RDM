@@ -1,6 +1,6 @@
 [package]
 name = "rust-rdm"
-version = "0.2.7"
+version = "0.2.8"
 edition = "2021"
 description = "Remote Access Manager — Cross-platform manager in Rust (RDP, SSH, VNC, SFTP) with separate Local vault and encrypted Google Drive sync"
 license = "MIT"
@@ -37,7 +37,7 @@ base64 = "0.22"
 zeroize = { version = "1", features = ["derive"] }
 
 # Google OAuth2 & Google Drive API
-reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls-native-roots", "rustls-tls-webpki-roots"] }
 url = "2"
 open = "5"
 directories = "5"

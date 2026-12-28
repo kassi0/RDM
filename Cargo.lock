@@ -2671,6 +2671,7 @@ dependencies = [
  "hyper",
  "hyper-util",
  "rustls",
+ "rustls-native-certs",
  "tokio",
  "tokio-rustls",
  "tower-service",
@@ -5794,6 +5795,7 @@ dependencies = [
  "pin-project-lite",
  "quinn",
  "rustls",
+ "rustls-native-certs",
  "rustls-pki-types",
  "serde",
  "serde_json",
@@ -6063,7 +6065,7 @@ dependencies = [
 
 [[package]]
 name = "rust-rdm"
-version = "0.2.7"
+version = "0.2.8"
 dependencies = [
  "aes-gcm 0.10.3",
  "anyhow",

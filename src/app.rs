@@ -890,7 +890,7 @@ impl App {
                 async {
                     crate::updater::check_for_updates(env!("CARGO_PKG_VERSION"))
                         .await
-                        .map_err(|e| e.to_string())
+                        .map_err(|e| format!("{e:#}"))
                 },
                 |res| Message::UpdateCheckFinished(false, res),
             ));
@@ -3975,7 +3975,7 @@ impl App {
                     async {
                         crate::updater::check_for_updates(env!("CARGO_PKG_VERSION"))
                             .await
-                            .map_err(|e| e.to_string())
+                            .map_err(|e| format!("{e:#}"))
                     },
                     |res| Message::UpdateCheckFinished(true, res),
                 )
@@ -4042,7 +4042,7 @@ impl App {
                         async move {
                             crate::updater::download_and_apply_update(info)
                                 .await
-                                .map_err(|e| e.to_string())
+                                .map_err(|e| format!("{e:#}"))
                         },
                         Message::UpdateApplyFinished,
                     );
@@ -4913,7 +4913,11 @@ impl App {
                     text(&self.status_message)
                         .size(12)
                         .color(if self.status_is_error {
-                            p.danger
+                            if crate::theme::active_theme().has_background_image {
+                                iced::Color::WHITE
+                            } else {
+                                p.danger
+                            }
                         } else {
                             p.text_muted
                         }),

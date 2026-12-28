@@ -680,4 +680,24 @@ mod tests {
             UpdateAssetKind::WindowsPortable
         );
     }
+
+    #[tokio::test]
+    #[ignore = "Teste de rede ao vivo contra a API do GitHub Releases"]
+    async fn live_github_releases_check_with_system_certs() {
+        let outcome = check_for_updates("0.2.6")
+            .await
+            .expect("consulta ao GitHub Releases deve funcionar usando os certificados do sistema");
+        match outcome {
+            CheckOutcome::Available(info) => {
+                println!(
+                    "Release encontrada: v{} | asset: {:?} | sha256: {:?}",
+                    info.version,
+                    info.asset.as_ref().map(|a| &a.name),
+                    info.expected_sha256
+                );
+                assert!(is_newer_version("0.2.6", &info.version));
+            }
+            other => panic!("esperado CheckOutcome::Available, recebido: {other:?}"),
+        }
+    }
 }
