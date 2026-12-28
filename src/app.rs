@@ -592,6 +592,8 @@ pub enum Message {
     // Settings
     SettingsClientIdChanged(String),
     SettingsClientSecretChanged(String),
+    ToggleOAuthHelp,
+    OpenGoogleCloudConsole,
     SettingsAutoSyncChanged(bool),
     SettingsThemePresetChanged(ThemePreset),
     SettingsAccentPaletteChanged(AccentPalette),
@@ -661,6 +663,7 @@ pub struct App {
     pub lock_password_input: String,
     pub lock_confirm_input: String,
     pub lock_show_oauth_setup: bool,
+    pub show_oauth_help: bool,
     pub unlock_busy: bool,
     pub auth_busy: bool,
     pub sync_busy: bool,
@@ -789,6 +792,7 @@ impl App {
             lock_password_input: String::new(),
             lock_confirm_input: String::new(),
             lock_show_oauth_setup: false,
+            show_oauth_help: false,
             unlock_busy: false,
             auth_busy: false,
             sync_busy: false,
@@ -3756,6 +3760,21 @@ impl App {
                 self.config.google_client_secret = v;
                 Task::none()
             }
+            Message::ToggleOAuthHelp => {
+                self.show_oauth_help = !self.show_oauth_help;
+                Task::none()
+            }
+            Message::OpenGoogleCloudConsole => {
+                match open::that("https://console.cloud.google.com/apis/credentials") {
+                    Ok(()) => {
+                        self.set_status("Google Cloud Console aberto no navegador.", false);
+                    }
+                    Err(e) => {
+                        self.set_status(format!("Não foi possível abrir o navegador: {e}"), true);
+                    }
+                }
+                Task::none()
+            }
             Message::SettingsAutoSyncChanged(v) => {
                 self.config.auto_sync = v;
                 self.persist_preferences_and_sync(false)
@@ -4793,14 +4812,12 @@ impl App {
                     .on_press(Message::GoogleSignIn),
                 );
             }
-            if !AppConfig::has_embedded_google_oauth() || self.lock_show_oauth_setup {
-                buttons = buttons.push(
-                    button(text("Configurar OAuth Client ID").size(12))
-                        .padding([7, 12])
-                        .style(secondary_button(dark))
-                        .on_press(Message::ToggleLockOAuthSetup),
-                );
-            }
+            buttons = buttons.push(
+                button(text("Configurar OAuth").size(12))
+                    .padding([7, 12])
+                    .style(secondary_button(dark))
+                    .on_press(Message::ToggleLockOAuthSetup),
+            );
 
             let header_col = column![
                 text("Conta Google (Google Drive Sync)")
@@ -4820,28 +4837,46 @@ impl App {
             let mut col = column![header_col].spacing(8).width(Length::Fill);
 
             if self.lock_show_oauth_setup {
-                col = col.push(
-                    column![
-                        text("Google OAuth Client ID").size(11).color(p.text_muted),
-                        text_input(
-                            "xxxx.apps.googleusercontent.com",
-                            &self.config.google_client_id
-                        )
-                        .on_input(Message::LockClientIdChanged)
+                let mut oauth_col = column![
+                    text("Google OAuth Client ID").size(11).color(p.text_muted),
+                    text_input(
+                        "xxxx.apps.googleusercontent.com",
+                        &self.config.google_client_id
+                    )
+                    .on_input(Message::LockClientIdChanged)
+                    .padding(7)
+                    .size(12)
+                    .style(input_style(dark)),
+                    text("Client Secret (opcional)").size(11).color(p.text_muted),
+                    text_input("GOCSPX-...", &self.config.google_client_secret)
+                        .on_input(Message::LockClientSecretChanged)
+                        .secure(true)
                         .padding(7)
                         .size(12)
                         .style(input_style(dark)),
-                        text("Client Secret (opcional)").size(11).color(p.text_muted),
-                        text_input("GOCSPX-...", &self.config.google_client_secret)
-                            .on_input(Message::LockClientSecretChanged)
-                            .secure(true)
-                            .padding(7)
-                            .size(12)
-                            .style(input_style(dark)),
+                    row![
+                        button(
+                            text(if self.show_oauth_help {
+                                "Ocultar Ajuda"
+                            } else {
+                                "? Como criar Client ID e Secret"
+                            })
+                            .size(11),
+                        )
+                        .padding([5, 10])
+                        .style(secondary_button(dark))
+                        .on_press(Message::ToggleOAuthHelp),
                     ]
-                    .spacing(4)
-                    .width(Length::Fill),
-                );
+                    .align_y(Alignment::Center),
+                ]
+                .spacing(6)
+                .width(Length::Fill);
+
+                if self.show_oauth_help {
+                    oauth_col = oauth_col.push(settings_view::view_google_oauth_help(dark));
+                }
+
+                col = col.push(oauth_col);
             }
 
             col

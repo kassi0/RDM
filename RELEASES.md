@@ -4,6 +4,27 @@ Histórico oficial de versões do **Remote Access Manager** para **Linux** (`.rp
 
 ---
 
+## v0.2.6 — Ajuda Google OAuth na Interface & Credenciais OAuth Atualizadas
+
+### Novidades
+- **Ajuda interativa Google OAuth na interface**:
+  - Adicionado guia passo a passo (**? Como criar Client ID e Secret**) com botão direto para o Google Cloud Console na **Tela de Bloqueio** (botão **Configurar OAuth** sempre disponível) e em **Configurações → Google Drive & Conta Gmail**.
+- **Credenciais Google OAuth rotacionadas no Build**:
+  - Pacotes recompilados embutindo a nova chave OAuth válida em tempo de compilação (sem hardcode no código-fonte), corrigindo o erro `401 invalid_client` causado pela revogação da chave anterior.
+
+### Instalação
+- **Fedora / RHEL (`.rpm`)**:
+  ```bash
+  sudo dnf install ./dist/remote-access-manager-0.2.6-1.*.rpm
+  ```
+- **Debian / Ubuntu (`.deb`)**:
+  ```bash
+  sudo apt install ./dist/remote-access-manager_0.2.6_amd64.deb
+  ```
+- **Windows**: Execute `RemoteAccessManager-0.2.6-Setup.exe` (instalador) ou `remote-access-manager.exe` (portátil).
+
+---
+
 ## v0.2.5 — Instância Única & Google OAuth Injetado no Build
 
 ### Novidades

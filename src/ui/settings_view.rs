@@ -13,6 +13,75 @@ use iced::widget::{
 };
 use iced::{Alignment, Element, Length};
 
+pub fn view_google_oauth_help(dark: bool) -> Element<'static, Message> {
+    let p = palette(dark);
+
+    let step = |num: &'static str, title: &'static str, desc: &'static str| {
+        column![
+            row![
+                text(num).size(12).color(p.accent),
+                text(title).size(12).color(p.text_primary),
+            ]
+            .spacing(6),
+            text(desc).size(11).color(p.text_muted),
+        ]
+        .spacing(2)
+    };
+
+    container(
+        column![
+            text("Como criar seu próprio Client ID e Client Secret do Google OAuth")
+                .size(13)
+                .color(p.text_primary),
+            step(
+                "1.",
+                "Criar projeto",
+                "Acesse o Google Cloud Console e crie (ou selecione) um projeto (ex.: Remote Access Manager)."
+            ),
+            step(
+                "2.",
+                "Ativar Google Drive API",
+                "Em 'APIs e serviços → Biblioteca', pesquise por 'Google Drive API' e clique em 'Ativar'."
+            ),
+            step(
+                "3.",
+                "Configurar Tela de Permissão (Google Auth Platform / OAuth Consent Screen)",
+                "Escolha tipo 'Externo' (ou Interno no Workspace). Em 'Acesso aos dados / Escopos', adicione 'https://www.googleapis.com/auth/drive.appdata' (além de openid, email e profile). Em 'Usuários de teste', adicione seu e-mail @gmail.com enquanto o app estiver em modo de teste."
+            ),
+            step(
+                "4.",
+                "Criar Credenciais OAuth",
+                "Em 'APIs e serviços → Credenciais → + Criar credenciais → ID do cliente OAuth', selecione 'App para computador (Desktop app)' e clique em 'Criar'. Não é necessário cadastrar URI de redirecionamento (o app usa loopback local 127.0.0.1)."
+            ),
+            step(
+                "5.",
+                "Copiar e usar",
+                "Copie o ID do cliente (...apps.googleusercontent.com) e a Chave secreta do cliente (GOCSPX-...), cole nos campos acima, salve e clique em 'Entrar com Google (Gmail)'."
+            ),
+            text("Dica: caso receba erro 401 (invalid_client), gere um novo Client Secret no Google Cloud Console e atualize o campo acima.")
+                .size(11)
+                .color(p.warning),
+            row![
+                button(text("Abrir Google Cloud Console ↗").size(11))
+                    .padding([6, 12])
+                    .style(primary_button(dark))
+                    .on_press(Message::OpenGoogleCloudConsole),
+                button(text("Fechar Ajuda").size(11))
+                    .padding([6, 12])
+                    .style(secondary_button(dark))
+                    .on_press(Message::ToggleOAuthHelp),
+            ]
+            .spacing(8)
+            .align_y(Alignment::Center),
+        ]
+        .spacing(8),
+    )
+    .padding(12)
+    .width(Length::Fill)
+    .style(card_style(dark))
+    .into()
+}
+
 pub fn view_settings(app: &App) -> Element<'_, Message> {
     let dark = app.config.dark_mode;
     let p = palette(dark);
@@ -64,59 +133,84 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
             );
         }
 
-        container(
-            column![
-                text("Google Drive & Conta Gmail").size(16).color(p.text_primary),
-                text(account_info).size(13).color(p.text_muted),
-                text("As conexões salvas em 'Google Drive' são criptografadas localmente (Argon2id + AES-256-GCM) e sincronizadas na pasta privada do app (appDataFolder). O que é salvo em 'Local' permanece separado neste computador.")
-                    .size(12)
-                    .color(p.text_muted),
-                {
-                    let has_embedded = crate::config::AppConfig::has_embedded_google_oauth();
-                    let id_label = if has_embedded {
-                        "Google OAuth Client ID (opcional — já embutido)"
+        let mut card_col = column![
+            row![
+                text("Google Drive & Conta Gmail")
+                    .size(16)
+                    .color(p.text_primary),
+                Space::new().width(Length::Fill),
+                button(
+                    text(if app.show_oauth_help {
+                        "Ocultar Ajuda OAuth"
                     } else {
-                        "Google OAuth Client ID"
-                    };
-                    let id_placeholder = if has_embedded {
-                        "Usando Client ID embutido no app"
-                    } else {
-                        "xxxx.apps.googleusercontent.com"
-                    };
-                    let secret_label = if has_embedded {
-                        "Google OAuth Client Secret (opcional — já embutido)"
-                    } else {
-                        "Google OAuth Client Secret (opcional p/ Desktop)"
-                    };
-                    let secret_placeholder = if has_embedded {
-                        "Usando Client Secret embutida no app"
-                    } else {
-                        "GOCSPX-..."
-                    };
+                        "? Como criar Client ID e Secret"
+                    })
+                    .size(11),
+                )
+                .padding([6, 10])
+                .style(secondary_button(dark))
+                .on_press(Message::ToggleOAuthHelp),
+            ]
+            .align_y(Alignment::Center),
+            text(account_info).size(13).color(p.text_muted),
+            text("As conexões salvas em 'Google Drive' são criptografadas localmente (Argon2id + AES-256-GCM) e sincronizadas na pasta privada do app (appDataFolder). O que é salvo em 'Local' permanece separado neste computador.")
+                .size(12)
+                .color(p.text_muted),
+        ]
+        .spacing(10);
 
-                    row![
-                        column![
-                            text(id_label).size(12).color(p.text_muted),
-                            text_input(id_placeholder, &app.config.google_client_id)
-                                .on_input(Message::SettingsClientIdChanged)
-                                .padding(8)
-                                .style(input_style(dark)),
-                        ]
-                        .spacing(4)
-                        .width(Length::FillPortion(2)),
-                        column![
-                            text(secret_label).size(12).color(p.text_muted),
-                            text_input(secret_placeholder, &app.config.google_client_secret)
-                                .on_input(Message::SettingsClientSecretChanged)
-                                .secure(true)
-                                .padding(8)
-                                .style(input_style(dark)),
-                        ]
-                        .spacing(4)
-                        .width(Length::FillPortion(1)),
+        if app.show_oauth_help {
+            card_col = card_col.push(view_google_oauth_help(dark));
+        }
+
+        card_col = card_col
+            .push({
+                let has_embedded = crate::config::AppConfig::has_embedded_google_oauth();
+                let id_label = if has_embedded {
+                    "Google OAuth Client ID (opcional — já embutido)"
+                } else {
+                    "Google OAuth Client ID"
+                };
+                let id_placeholder = if has_embedded {
+                    "Usando Client ID embutido no app"
+                } else {
+                    "xxxx.apps.googleusercontent.com"
+                };
+                let secret_label = if has_embedded {
+                    "Google OAuth Client Secret (opcional — já embutido)"
+                } else {
+                    "Google OAuth Client Secret (opcional p/ Desktop)"
+                };
+                let secret_placeholder = if has_embedded {
+                    "Usando Client Secret embutida no app"
+                } else {
+                    "GOCSPX-..."
+                };
+
+                row![
+                    column![
+                        text(id_label).size(12).color(p.text_muted),
+                        text_input(id_placeholder, &app.config.google_client_id)
+                            .on_input(Message::SettingsClientIdChanged)
+                            .padding(8)
+                            .style(input_style(dark)),
                     ]
-                    .spacing(10)
-                },
+                    .spacing(4)
+                    .width(Length::FillPortion(2)),
+                    column![
+                        text(secret_label).size(12).color(p.text_muted),
+                        text_input(secret_placeholder, &app.config.google_client_secret)
+                            .on_input(Message::SettingsClientSecretChanged)
+                            .secure(true)
+                            .padding(8)
+                            .style(input_style(dark)),
+                    ]
+                    .spacing(4)
+                    .width(Length::FillPortion(1)),
+                ]
+                .spacing(10)
+            })
+            .push(
                 row![
                     checkbox(app.config.auto_sync)
                         .label("Sincronizar automaticamente após salvar alterações")
@@ -128,13 +222,13 @@ pub fn view_settings(app: &App) -> Element<'_, Message> {
                         .on_press(Message::SaveAppConfig),
                 ]
                 .align_y(Alignment::Center),
-                auth_btns,
-            ]
-            .spacing(10),
-        )
-        .padding(16)
-        .width(Length::Fill)
-        .style(card_style(dark))
+            )
+            .push(auth_btns);
+
+        container(card_col)
+            .padding(16)
+            .width(Length::Fill)
+            .style(card_style(dark))
     };
 
     let security_card = container(
